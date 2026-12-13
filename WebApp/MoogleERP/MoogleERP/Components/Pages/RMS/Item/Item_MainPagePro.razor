@@ -35,7 +35,7 @@
 					  @bind-Value="SearchText" OnKeyDown="OnSearchTextBoxKeyDown" @ref=UITextBoxSearch Disabled=IsSearching />
 		<MudButton Class="proui-mudbutton" DropShadow="false" Color="Color.Surface" Size="Size.Medium" Variant="Variant.Outlined"
 				   StartIcon="fa-light fa-magnifying-glass" OnClick="OnSearchClicked">Search</MudButton>
-		<MudSwitchM3 ReadOnly=false Class="moog-mud-switch ml-2" Color="Color.Default"
+		<MudSwitchM3 ReadOnly=false Class="proui-mudswitchm3 ml-2" Color="Color.Default"
 					 ThumbIcon="material-symbols-rounded/check" ThumbOffIcon="material-symbols-rounded/close" Size="Size.Small"
 					 Label=@(_showThumbnail ? "Thumbnail" : "No Thumbnail")
 					 @bind-Value="_showThumbnail" Style=@(_showThumbnail ? "color:#00C853; font-weight:600" : "color:#B0BEC5") />

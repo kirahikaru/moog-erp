@@ -186,7 +186,7 @@
         }
 
         > .mud-icon-size-medium {
-            font-size: var(--proui-fs-xl);
+            font-size: var(--proui-fs-lg);
         }
 
         > .mud-nav-link-text {
@@ -271,7 +271,7 @@
         }
 
         > .mud-icon-size-medium {
-            font-size: var(--proui-fs-xl);
+            font-size: var(--proui-fs-lg);
         }
 
         > .mud-nav-link-text {
@@ -877,16 +877,15 @@
             background-color: #FFFFFF;
 
             &:has(input.mud-input-root) {
-                height: var(--pru-input-height-md);
+                height: var(--proui-input-height-md);
             }
             
-            border-radius: var(--pru-input-radius);
+            border-radius: var(--proui-input-radius);
             > input.mud-input-root {
                 font-size: var(--proui-fs-body);
-                line-height: 1.5;
-                letter-spacing: 0px;
-                padding: 0px 0px 0px 16px;
-                color: var(--pru-color-drak-gray);
+                line-height: 1.2;
+                padding: 0px 0px 0px 14px;
+                color: var(--tw-gray-800);
 
                 &::placeholder {
                     color:var(--tw-gray-400);
@@ -895,10 +894,9 @@
 
             > textarea.mud-input-root {
                 font-size: var(--proui-fs-body);
-                /* height: 100%; */
-                padding: 12px 16px;
+                padding: 12px 14px;
+                line-height: normal;
                 margin: 0px;
-                scrollbar-color: var(--tw-gray-300) var(--tw-gray-50);
             }
 
             > div.mud-input-root {
@@ -933,6 +931,14 @@
                     }
                 }
             }
+
+            &.mud-input-adorned-start
+            {
+                > .mud-input-root {
+                    align-self: center;
+                }
+            }
+            
 
             > .mud-input-adornment {
                 > .mud-icon-default {
@@ -972,7 +978,7 @@
 
                 > .mud-icon-button-size-small {
                     &.mud-icon-button-edge-end {
-                        margin-inline-start: -5px;
+                        margin-inline-start: -2px;
                         margin-inline-end: 0px;
                         > .mud-icon-button-label {
                             > .mud-icon-root {
@@ -1025,9 +1031,8 @@
                     font-size: var(--proui-fs-xl);
                     margin-left: 6px;
                     margin-top: -1px;
-                    color:var(--pru-color-gray);
-                    letter-spacing: -0.2px;
-                    font-weight: 600;
+                    color:var(--tw-slate-500);
+                    font-weight: 500;
                 }
             }
         }
@@ -1173,7 +1178,7 @@
 
             > div.mud-input {
                 height: var(--pru-input-height-md);
-                font-size: var(--fs-pru-body);
+                font-size: var(--proui-fs-body);
                 /* line-height: 100%; */
                 border-radius: 8px;
                 border: 1px solid var(--tw-gray-300);
@@ -1206,11 +1211,31 @@
 
                 > .mud-input-adornment-end {
                     margin-inline-start: -3px;
-                    margin-inline-end: 8px;
+                    margin-inline-end: 0px;
+                    padding: 4px;
+
+                    > .mud-icon-button-edge-end {
+                        margin-right: 0px;
+                        margin-inline-end: 0px;
+                        padding: 2px;
+                        > .mud-icon-button-label {
+                            color: var(--tw-gray-500);
+                            > .mud-icon-size-medium {
+                                height: 28px;
+                                width: 28px;
+                                font-size: var(--proui-fs-xxl);
+                                align-items: center;
+                                display: flex;
+                                justify-content: center;
+                            }
+                        }
+                        
+                    }
                     > .mud-icon-button-size-small {
                         height: 24px;
                         width: 24px;
                         > .mud-icon-button-label {
+                            color: var(--tw-gray-700);
                             > .mud-icon-size-small {
                                 font-size: var(--proui-fs-lg);
                             }
@@ -1363,11 +1388,6 @@
                 }
             }
         }
-    }
-
-    & .mud-icon-button-edge-end {
-        margin-right: 0px;
-        margin-inline-end: 0px;
     }
 }
 
@@ -2141,6 +2161,29 @@
         }
     }
 
+    &.mud-button-text {
+        &:disabled {
+            background-color: var(--tw-gray-100) !important;
+
+            > .mud-button-label {
+                color: var(--tw-gray-300) !important;
+            }
+        }
+        &.mud-button-text-primary {
+            background-color: var(--ssv-pharma-blue-100);
+
+            &:hover {
+                filter: brightness(0.95);
+                outline: 1.5px solid var(--ssv-pharma-blue);
+            }
+        }
+    }
+
+    &.mud-button-text-size-small {
+        height: var(--proui-btn-height-sm);
+        padding: 0px 16px;
+    }
+
     > .mud-button-label {
         flex-shrink: 0;
         text-transform: none;
@@ -2443,17 +2486,17 @@
     background-color: transparent;
 
     > .mud-primary-text {
-        color: var(--pru-color-red) !important;
+        color: var(--ssv-pharma-blue) !important;
     }
 
     > .mud-primary-hover {
-        background-color: var(--pru-red-tw-50) !important;
+        background-color: var(--ssv-pharma-blue-100) !important;
     }
 }
 
 .proui-mudautocomplete-listitem {
     background-color: transparent;
-    padding: 10px 16px;
+    padding: 6px 14px;
     &:hover {
         background-color: var(--tw-gray-200);
     }
@@ -2709,6 +2752,11 @@
             padding-inline-start: 16px !important;
             padding-inline-end: 12px !important;
             padding: 12px 0px 12px 16px !important;
+
+            &.sticky-left {
+                background-color: var(--tw-gray-50);
+            }
+
             &.sticky-right {
                 background-color: #FFFFFF;
             }
@@ -2718,6 +2766,10 @@
     &:hover {
         background-color: var(--tw-slate-100) !important;
 
+        > .sticky-left {
+            background-color: var(--tw-slate-100) !important;
+        }
+
         > .sticky-right {
             background-color: var(--tw-slate-100) !important;
         }
@@ -2726,6 +2778,10 @@
     &.selected {
         border-left: var(--ssv-pharma-blue) 2px solid;
         background-color: var(--tw-amber-50) !important;
+
+        > .sticky-left {
+            background-color: var(--tw-amber-50) !important;
+        }
 
         > .sticky-right {
             background-color: var(--tw-amber-50) !important;
@@ -3217,13 +3273,23 @@
 
 .proui-mudchip-status {
     margin: 0px;
-    > .mud-chip-content {
-        font-size: 0.65rem;
-        font-weight: 600;
-    }
 
     &.mud-chip-size-small {
         padding:0px 12px;
+
+        > .mud-chip-content {
+            font-size: var(--proui-fs-sm);
+            font-weight: 600;
+        }
+    }
+
+    &.mud-chip-text {
+        &.mud-chip-color-info {
+            background-color: var(--tw-sky-100);
+            > .mud-chip-content { 
+                color: var(--tw-sky-600);
+            }
+        }
     }
 
     &.proui-status-light {
@@ -3424,6 +3490,18 @@
 /*#region MudMenu ======================================================================================== */
 .proui-mudmenu {
     background-color: transparent;
+
+    > .mud-button-filled {
+        border-radius: var(--proui-btn-radius);
+        > .mud-button-label {
+            > .mud-button-icon-size-medium {
+                > .mud-icon-size-medium {
+                    font-size: var(--proui-fs-lg);
+                }
+            }
+        }
+        
+    }
 }
 
 .proui-mudmenu-list {

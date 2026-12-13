@@ -1,0 +1,240 @@
+@page "/pro/him/boardgame"
+
+@using MoogHobby = DataLayer.Models.Hobby
+
+@inherits MainPageBase<MoogHobby.Boardgame>
+<PageTitle>@HeaderTitle</PageTitle>
+<MudPaper Class="py-6" Elevation="0" Height="100%" Width="80%" Square="true" Style="background-color:transparent; min-height:0; display:flex; flex-direction:column">
+	<MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
+		<MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
+			<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
+				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
+					<MudIcon Icon="fa-duotone fa-game-board" Color="Color.Primary" Size="Size.Large"></MudIcon>
+					<MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
+				</MudStack>
+				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="2" aria-label="action button group">
+					<MudButton Class="proui-mudbutton" DropShadow="false" Variant="Variant.Filled"
+							   StartIcon="fa-light fa-plus" IconSize="Size.Medium" Size="Size.Medium" Color="Color.Primary"
+							   OnClick="@(args => PerformCRUC(CRUDCModes.CREATE))">
+						Add New
+					</MudButton>
+				</MudStack>
+			</MudStack>
+			<MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-1" Style="border-color:var(--tw-gray-400)" />
+			<MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%" aria-label="Sub-header description">
+				<MudText Typo="Typo.body1" Color="Color.Dark">
+					Keep track of your boardgame collection, its contents, purchase details and current state.
+				</MudText>
+			</MudStack>
+		</MudStack>
+	</MudPaper>
+	<MudStack Class="py-4" Row="true">
+		<MudTextField Clearable="true" Immediate="true" ReadOnly="false" Required="false" ShrinkLabel="true" Variant="Variant.Text"
+					  Class="proui-mudform-input"
+					  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+					  AdornmentIcon="fa-duotone fa-light fa-magnifying-glass" Adornment="Adornment.Start" AdornmentColor="Color.Primary"
+					  Placeholder="Search text here..."
+					  @bind-Value="SearchText" OnKeyDown="OnSearchTextBoxKeyDown" @ref=UITextBoxSearch Disabled=IsSearching />
+		<MudButton Class="proui-mudbutton" DropShadow="false" Color="Color.Surface" Size="Size.Medium" Variant="Variant.Outlined"
+				   StartIcon="fa-light fa-magnifying-glass" OnClick="OnSearchClicked">Search</MudButton>
+	</MudStack>
+	<MudPaper Class="proui-mudpaper proui-paper-bordered" Elevation="0" Height="100%" Style="overflow:hidden">
+		<MudDataGrid Bordered="false" Dense="true" FixedHeader="true" Hover="true" Loading=@IsSearching MultiSelection="false" Square="true" Striped="false"
+					 ColumnResizeMode="ResizeMode.Container" Elevation="0" RowsPerPage="50" SortMode="SortMode.Multiple"
+					 Class="proui-muddatagrid" Height="calc(100% - var(--proui-muddatagrid-pager-height))" Style="height:100%"
+					 HeaderClass="proui-muddatagrid-hdr proui-main-pg"
+					 RowClass="proui-muddatagrid-row"
+					 SelectOnRowClick="true" RowClassFunc="SelectedRowClassFunc"
+					 @bind-SelectedItem=SelectedObject @bind-SelectedItems="SelectedObjects"
+					 @ref="MainDataGrid" ServerData="ServerDataFunc"
+					 T="MoogHobby.Boardgame">
+			<Columns>
+				<TemplateColumn Title="Name" StickyLeft="true"
+								HeaderStyle="min-width:280px" Context="rowData">
+					<CellTemplate>
+						@if (rowData.Item.ObjectState.Is(ObjectStates.WRITTEN_OFF, ObjectStates.SOLD, ObjectStates.GIFTED_OTHER))
+						{
+							<span style="text-decoration:line-through; font-style:italic; color:var(--tw-gray-400);">@rowData.Item.ObjectName</span>
+						}
+						else if (rowData.Item.ObjectState.Is(ObjectStates.LOANED))
+						{
+							<MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1">
+								<span style="font-style:italic; color:var(--material-amber-700);">@rowData.Item.ObjectName</span>
+								<MudIcon Icon="@Icons.Material.Rounded.WarningAmber" Style="color:var(--material-amber-700);" />
+							</MudStack>
+						}
+						else
+						{
+							<span style="font-weight:500;">@rowData.Item.ObjectName</span>
+						}
+					</CellTemplate>
+				</TemplateColumn>
+				<PropertyColumn Title="Year" Property="x => x.ReleaseYear" Editable="false" Filterable="false" Resizable="true" Sortable="false" />
+				<PropertyColumn Title="Age" Property="x => x.PlayingAgeText" Editable="false" Filterable="false" Resizable="true" Sortable="false" />
+				<PropertyColumn Title="Play Time" Property="x => x.PlayDurationText" Editable="false" Filterable="false" Resizable="true" Sortable="false"
+								HeaderStyle="min-width:150px" />
+				<PropertyColumn Title="Player Limit" Property="x => x.PlayerLimitText" Editable="false" Filterable="false" Resizable="true" Sortable="false"
+								HeaderStyle="min-width:150px" />
+				<PropertyColumn Title="Price" Property="x => x.PurchasedPrice" Format="$ #,##0.00" Editable="false" Filterable="false" Resizable="true" Sortable="false"
+								HeaderStyle="min-width:100px" CellStyle="text-align:right" />
+				<PropertyColumn Title="Purhcased Date" Property="x => x.PurchasedDate" Format="dd-MMM-yyyy" Editable="false" Filterable="false" Resizable="true" Sortable="false"
+								HeaderStyle="white-space:nowrap" CellStyle="white-space:nowrap; text-align:center" />
+				<TemplateColumn Title="Purchase From" Sortable="false" Filterable="false"
+								HeaderStyle="min-width:280px" Context="rowData">
+					<CellTemplate>
+						@if (@rowData.Item.Merchant != null)
+						{
+							<MudText Typo="Typo.body1">@rowData.Item.Merchant.ObjectName</MudText>
+						}
+						else
+						{
+							<MudText Typo="Typo.body1"> - </MudText>
+						}
+					</CellTemplate>
+				</TemplateColumn>
+				<TemplateColumn Title="State" Sortable="false" Filterable="false"
+								CellStyle="text-align:center; padding-top: 0px !important; padding-bottom: 0px !important"
+								Context="rowData">
+					<CellTemplate>
+						@* @(ObjectStates.GetDisplayText(rowData.Item.ObjectState).ToUpper()) *@
+						<MudChip Size="Size.Small" T="string" Class=@($"status-chip-tiny") Style=@_stateLightStyles[rowData.Item.ObjectState!]>
+							@(ObjectStates.GetDisplayText(rowData.Item.ObjectState).ToUpper())
+						</MudChip>
+					</CellTemplate>
+				</TemplateColumn>
+				<PropertyColumn Title="Barcode" Property="x => x.Barcode" Sortable="false" Filterable="true"
+								CellClass="proui-font-mono" />
+				<PropertyColumn Title="ID" Property="x => x.ObjectCode" Sortable="false" Filterable="true"
+								CellClass="proui-font-mono" />
+				<TemplateColumn Title="Action" Editable="false" Filterable="false" Resizable="true" Sortable="false" StickyRight="true"
+								HeaderStyle="width:300px; max-width:120px" CellStyle="padding: 0px 10px !important;">
+					<CellTemplate>
+						<MudStack Row="true" Spacing="0">
+							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Primary" DropShadow="false"
+										   Icon="fa-duotone fa-light fa-edit"
+										   OnClick="@(args => PerformCRUC(CRUDCModes.UPDATE, context.Item.Id))" />
+							<MudIconButton Size="Size.Small" Color="Color.Success" Class="proui-mudiconbutton"
+										   Icon="fa-duotone fa-light fa-clone-plus"
+										   OnClick="@(args => PerformCRUC(CRUDCModes.CLONE, context.Item.Id))" />
+							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Info"
+										   Icon="fa-duotone fa-light fa-eye"
+										   OnClick="@(args => PerformCRUC(CRUDCModes.READ, context.Item.Id))" />
+							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Error"
+										   Icon="fa-duotone fa-light fa-trash-xmark"
+										   OnClick="@(args => DeleteRecord(context.Item))" />
+						</MudStack>
+					</CellTemplate>
+				</TemplateColumn>
+			</Columns>
+			<PagerContent>
+				<MudDataGridPager T="MoogHobby.Boardgame" Class="proui-muddatagrid-pager" PageSizeOptions="new[] { 10, 20, 30, 50, 80, 100 }" />
+			</PagerContent>
+		</MudDataGrid>
+	</MudPaper>
+</MudPaper>
+
+@code {
+	#region UI VARIABLES
+
+	Dictionary<string, string> _statesCssClasses = new() {
+		{ ObjectStates.NEW, "status-chip-pink-light" },
+		{ ObjectStates.BNIB, "status-chip-pink-light" },
+		{ ObjectStates.IN_USE, "status-chip-green-light" },
+		{ ObjectStates.LOANED, "status-chip-amber-light"},
+		{ ObjectStates.UNKNOWN, "status-chip-brown-light"},
+		{ ObjectStates.OTHER, "status-chip-brown-light"},
+		{ ObjectStates.DRAFT, "status-chip-teal-light"},
+		{ ObjectStates.GIFTED_OTHER, "status-chip-blue-gray-light"},
+		{ ObjectStates.SOLD, "status-chip-blue-gray-light"},
+		{ ObjectStates.WRITTEN_OFF, "status-chip-blue-gray-light"},
+		{ ObjectStates.IN_STASH, "status-chip-purple-light" },
+		{ ObjectStates.BROKEN, "status-chip-blue-gray-light" },
+		{ ObjectStates.RARELY_USED, "status-chip-amber-light" },
+	};
+
+	Dictionary<string, string> _stateLightStyles = [];
+
+	#endregion
+
+	#region PAGE LIFECYCLE FUNCTIONS
+	public override Task SetParametersAsync(ParameterView parameters)
+	{
+		UrlPrefix = "/pro/him/boardgame";
+		SearchParamName = "boardgameSearchParam";
+		_stateLightStyles = ObjectStates.GetLightStyles();
+		return base.SetParametersAsync(parameters);
+	}
+
+	protected override async Task OnInitializedAsync()
+	{
+		await Task.CompletedTask;
+	}
+	#endregion
+
+	#region UI FUNCTIONS
+	async Task OnSearchClearClicked(MouseEventArgs args)
+	{
+		await UITextBoxSearch!.FocusAsync();
+		await MainDataGrid.ReloadServerData();
+	}
+	#endregion
+
+	#region UI BASE FUNCTIONS
+	protected override async Task<GridData<MoogHobby.Boardgame>> ServerDataFunc(GridState<MoogHobby.Boardgame> gridState, CancellationToken token)
+	{
+		if (IsSearching) return new GridData<MoogHobby.Boardgame>
+		{
+			Items = [],
+			TotalItems = 0
+		};
+
+		try
+		{
+			IsSearching = true;
+			int totalItemCount = 0;
+			IEnumerable<SqlSortCond> sortConds = [];
+			IEnumerable<SqlFilterCond> filterConds = [];
+
+			if (gridState.SortDefinitions.Count > 0)
+			{
+				foreach (var sortDef in gridState.SortDefinitions)
+				{
+					sortConds.Append<SqlSortCond>(new SqlSortCond(sortDef.SortBy, sortDef.Descending));
+				}
+			}
+
+			if (gridState.FilterDefinitions.Any())
+			{
+				//var filterFunctions = gridState.FilterDefinitions.Select(x => x.GenerateFilterFunction());
+				//result = result
+				//	.Where(x => filterFunctions.All(f => f(x)))
+				//	.ToList();
+			}
+
+			var result = await Uow.Boardgames.SearchNewAsync(PageSize, MainDataGrid.CurrentPage + 1, SearchText, sortConds, filterConds);
+			MainDataList = result.Value;
+			totalItemCount = result.Key;
+
+			return new GridData<MoogHobby.Boardgame>
+			{
+				Items = MainDataList,
+				TotalItems = totalItemCount
+			};
+		}
+		catch (Exception ex)
+		{
+			await JsRuntime.InvokeVoidAsync("console.error", ex.GetFullMessage());
+
+			return new GridData<MoogHobby.Boardgame>
+			{
+				Items = [],
+				TotalItems = 0
+			};
+		}
+		finally
+		{
+			IsSearching = false;
+		}
+	}
+    #endregion
+}

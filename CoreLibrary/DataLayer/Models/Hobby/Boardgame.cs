@@ -175,9 +175,35 @@ public class Boardgame : AuditObject
                 return " - ";
         }
     }
-    #endregion
 
-    public Boardgame()
+	[Computed, Write(false), ReadOnly(true)]
+	public string ImageFileName
+	{
+		get
+		{
+			StringBuilder sb = new();
+
+			if (!string.IsNullOrEmpty(ObjectName))
+				sb.Append(ObjectName.ToLower().Replace(" ", "-"));
+
+			if (!string.IsNullOrEmpty(Barcode))
+			{
+				if (sb.Length > 0)
+					sb.Append("-");
+
+				sb.Append(Barcode.Replace(" ", ""));
+			}
+			;
+
+			if (sb.Length > 0)
+				sb.Append("_001");
+
+			return sb.ToString();
+		}
+	}
+	#endregion
+
+	public Boardgame()
     {
         ContentItems = [];
         ObjectState = ObjectStates.NEW;

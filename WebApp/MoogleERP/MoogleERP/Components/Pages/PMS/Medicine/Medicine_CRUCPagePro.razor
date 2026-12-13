@@ -1,0 +1,888 @@
+@page "/pro/pms/medicine/{CRUCMode}"
+@page "/pro/pms/medicine/{CRUCMode}/{id:int}"
+@using DataLayer.Repos.SysCore
+
+@inherits CRUCPageBase<Medicine>
+
+<PageTitle>@HeaderTitle</PageTitle>
+<MudPaper Class="py-6" Elevation="0" Height="100%" Width="90%" Square="true" Style="background-color:transparent; min-height:0; display:flex; flex-direction:column">
+    <MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
+        <MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
+                    <MudIcon Icon="fa-duotone fa-pills" Color="Color.Primary" Size="Size.Large"></MudIcon>
+                    <MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
+                    @if (CRUCMode == CRUDCModes.READ)
+                    {
+                        <MudChip Class="proui-mudchip-status" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text" T="string" Style="margin-top:-8px">VIEW</MudChip>
+                    }
+                    else if (CRUCMode == CRUDCModes.UPDATE)
+                    {
+                        <MudChip Class="proui-mudchip-status" Color="Color.Primary" Size="Size.Small" Variant="Variant.Text" T="string" Style="margin-top:-8px">UPDATE</MudChip>
+                    }
+                    else if (CRUCMode == CRUDCModes.CREATE)
+                    {
+                        <MudChip Class="proui-mudchip-status" Color="Color.Info" Size="Size.Small" Variant="Variant.Text" T="string" Style="margin-top:-8px">NEW</MudChip>
+                    }
+                    else if (CRUCMode == CRUDCModes.CLONE)
+                    {
+                        <MudChip Class="proui-mudchip-status" Color="Color.Info" Size="Size.Small" Variant="Variant.Text" T="string" Style="margin-top:-8px">NEW (Clone)</MudChip>
+                    }
+                </MudStack>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="2" aria-label="action button group">
+                    @if (IsViewMode)
+                    {
+                        <MudButton Variant="Variant.Filled" Size="Size.Medium" Color="Color.Default" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="Cancel" StartIcon="fa-light fa-xmark">
+                            Close
+                        </MudButton>
+                    }
+                    else
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Medium" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="@(() => Save(false))" StartIcon="fa-light fa-floppy-disk-circle-arrow-right">
+                            Save
+                        </MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Medium" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="@(() => Save(true))" StartIcon="fa-light fa-floppy-disk">
+                            Save & Close
+                        </MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Default" Size="Size.Medium" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="Cancel" StartIcon="fa-light fa-circle-xmark">
+                            Cancel
+                        </MudButton>
+                    }
+                </MudStack>
+            </MudStack>
+            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-1" Style="border-color:var(--tw-gray-400)" />
+            <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%" aria-label="Sub-header description">
+                <MudText Typo="Typo.body1" Color="Color.Dark">
+                    Record a medicine's identity, packaging, manufacturer, licensing, usage details and composition.
+                </MudText>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+    @if (CurrentObject != null && CurrentEditContext != null)
+    {
+        <EditForm EditContext="CurrentEditContext" OnValidSubmit="SaveDummy" OnInvalidSubmit="SaveDummy" style="min-height:0; height:stretch; display:flex; flex-direction:column;">
+            <DataAnnotationsValidator />
+            <MudTabs Class="proui-mudtab mt-4" ActiveTabClass="proui-mudtab-active" TabButtonsClass="proui-mudtab-btn" TabHeaderClass="proui-mudtab-hdr" TabPanelsClass="proui-mudtab-tabpanel" Ripple="false">
+                <MudTabPanel Text="Main" Class="proui-mudtabpanel" PanelClass="proui-mudtabpanel-panel" Icon="fa-duotone fa-circle-house">
+                    <MudGrid Class="pt-4" Spacing="0" Style="max-height:100%">
+                        <MudItem xs="9" Style="display: flex; flex-direction: column; height: 100%">
+                            <MudPaper Class="proui-mudpaper proui-paper-bordered py-6 pl-8" Elevation="0" Height="100%" Style="display:flex; flex-direction:column; position:relative; height:100%; flex:1; min-height: 0; overflow:auto">
+                                <MudGrid Spacing="5" Class="pr-8" Style="max-height:100%; min-height:0; overflow-y:auto; scrollbar-color: var(--tw-gray-300) var(--tw-gray-50); scrollbar-width: auto;">
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Name" @ref=_mtfObjName
+                                                      @bind-Value="CurrentObject!.ObjectName" For="@(() => CurrentObject!.ObjectName)" />
+                                    </MudItem>
+                                    <MudItem xs="4">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input proui-mudform-lang-kh"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Name (Kh)"
+                                                      @bind-Value="CurrentObject!.LocalCallName" For="@(() => CurrentObject!.LocalCallName)" />
+                                    </MudItem>
+                                    <MudItem xs="2">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input proui-mudform-mono"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="ID"
+                                                      @bind-Value="CurrentObject!.ObjectCode" For="@(() => CurrentObject!.ObjectCode)" Style="text-transform:uppercase" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Sub-Text"
+                                                      @bind-Value="CurrentObject!.SubText" For="@(() => CurrentObject!.SubText)" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      AdornmentIcon="fa-light fa-link" Adornment="Adornment.Start" AdornmentColor="@Color.Primary"
+                                                      Label="Info Link"
+                                                      @bind-Value="CurrentObject!.ReferenceLink" For="@(() => CurrentObject!.ReferenceLink)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudSelect Clearable="true" FitContent="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                   Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
+                                                   ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Primary"
+                                                   Label="Type" T="int?"
+                                                   Value="CurrentObject!.MedicineTypeId" ValueChanged="OnMedicineTypeChanged">
+                                            @foreach (var item in _medicineTypeList)
+                                            {
+                                                <MudSelectItem T="int?" Value="@item.Id">@item.NameEn</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudSelect Clearable="true" FitContent="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                   Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
+                                                   ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Primary"
+                                                   Label="Package Unit"
+                                                   @bind-Value="CurrentObject!.PackageUnitCode">
+                                            @foreach (var item in _packageUnitList)
+                                            {
+                                                <MudSelectItem T="string" Value="@item.ObjectCode">@item.ObjectName</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudSelect Clearable="true" FitContent="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                   Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
+                                                   ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Primary"
+                                                   Label="Consumable Unit" T="string"
+                                                   @bind-Value="CurrentObject!.ConsumableUnitCode">
+                                            @foreach (var item in _consumableUnitList)
+                                            {
+                                                <MudSelectItem T="string" Value="@item.ObjectCode">@item.ObjectName</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudNumericField Clearable="false" HideSpinButtons="true" FullWidth="true" Immediate="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                         Class="proui-mudform-input"
+                                                         ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                         Label="Consumable Quantity" Placeholder="Consumable quantity"
+                                                         T="double?" @bind-Value="CurrentObject!.ConsumableQuantity" For="(() => CurrentObject.ConsumableQuantity)"
+                                                         Step="0.1" Format="#,##0.##" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input proui-mudform-mono"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      AdornmentIcon="fa-light fa-rectangle-barcode" Adornment="Adornment.Start" AdornmentColor="@Color.Primary"
+                                                      Label="Barcode"
+                                                      @bind-Value="CurrentObject!.Barcode" For="@(() => CurrentObject!.Barcode)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudAutocomplete Clearable="true" CoerceText="true" CoerceValue="false" Readonly="@IsViewMode" Required="false" ShrinkLabel="true"
+                                                         Class="proui-mudform-input" FullWidth="true" PopoverClass="proui-mudautocomplete-popover" InputClass="proui-mudautocomplete-input" ListClass="proui-mudautocomplete-list" ListItemClass="proui-mudautocomplete-listitem"
+                                                         ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                         AdornmentIcon="fa-solid fa-angle-down"
+                                                         DebounceInterval="300" ToStringFunc=@(e => e != null ? e.ObjectName.NonNullValue("-") : "")
+                                                         Label="Manufactured In" T="DropDownListItem"
+                                                         Value="_selectedCountry" ValueChanged="OnCountryChanged"
+                                                         SearchFunc="@SearchCountry" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Manufactured By"
+                                                      @bind-Value="CurrentObject!.MfgCompanyName" For="@(() => CurrentObject!.MfgCompanyName)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Laboratory Name"
+                                                      @bind-Value="CurrentObject!.LaboratoryName" For="@(() => CurrentObject!.LaboratoryName)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Imported By"
+                                                      @bind-Value="CurrentObject!.ImportCompany" For="@(() => CurrentObject!.ImportCompany)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Local Distributor"
+                                                      @bind-Value="CurrentObject!.LocalDistributor" For="@(() => CurrentObject!.LocalDistributor)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input proui-mudform-mono"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="KH License No."
+                                                      @bind-Value="CurrentObject!.KhLicNo" For="@(() => CurrentObject!.KhLicNo)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Description" Placeholder="Description..."
+                                                      @bind-Value="CurrentObject!.Description" For="@(() => CurrentObject!.Description)" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Usage Direction" Placeholder="Usage Direction..."
+                                                      @bind-Value="CurrentObject!.UsageDirectionDetail" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Composition" Placeholder="Composition..."
+                                                      @bind-Value="CurrentObject!.CompositionSummary" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Dosage" Placeholder="Dosage..."
+                                                      @bind-Value="CurrentObject!.DosageDetail" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Ingredient Summary" Placeholder="Ingredient summary..."
+                                                      @bind-Value="CurrentObject!.IngredientSummary" For="@(() => CurrentObject!.IngredientSummary)" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
+                                                      Class="proui-mudform-input"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Remark" Placeholder="Remark..."
+                                                      @bind-Value="CurrentObject!.Remark" For="@(() => CurrentObject!.Remark)" />
+                                    </MudItem>
+                                    <MudItem xs="12" Class="mt-3"></MudItem>
+                                    <MudItem xs="12" Class="proui-muditem-subsect-title">
+                                        <MudText Typo="Typo.h1">Composition</MudText>
+                                    </MudItem>
+                                    <MudItem xs="12">
+                                        <MudStack Spacing="2" Justify=Justify.FlexStart>
+                                            <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Justify=Justify.FlexStart>
+                                                <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" DropShadow="false" FullWidth="false" Class="proui-mudbutton"
+                                                           StartIcon="fa-solid fa-plus" IconSize="Size.Small" IconColor="Color.Primary"
+                                                           OnClick="AddItem" Disabled=@(!_canEditMedComp || !_isEditingMedComp)>
+                                                    Add Composition
+                                                </MudButton>
+                                                <MudSwitchM3 ReadOnly=@IsViewMode Class="proui-mudswitchm3 ml-2" Color="Color.Default"
+                                                             ThumbIcon="material-symbols-rounded/check" ThumbOffIcon="material-symbols-rounded/close" Size="Size.Small"
+                                                             Label=@(_isEditingMedComp ? "Edit ON" : "Edit OFF")
+                                                             @bind-Value="_isEditingMedComp" Style=@(_isEditingMedComp ? "color:#00C853; font-weight:600" : "color:#B0BEC5")
+                                                             Disabled=!_canEditMedComp />
+                                            </MudStack>
+                                            <MudDataGrid Bordered="false" Dense="true" FixedHeader="true" Hover="true" Loading="false" MultiSelection="false" Square="true" Striped="false"
+                                                         ColumnResizeMode="ResizeMode.None" Elevation="0" HorizontalScrollbar="true"
+                                                         HeaderClass="proui-muddatagrid-hdr proui-main-pg"
+                                                         RowClass="proui-muddatagrid-row"
+                                                         Items="@CurrentObject!.Compositions" T="MedicineComposition" Height="100%" @ref="_itemDataGrid"
+                                                         ReadOnly=@(IsViewMode || !_canEditMedComp || !_isEditingMedComp) EditTrigger="DataGridEditTrigger.OnRowClick" EditMode="DataGridEditMode.Cell"
+                                                         StartedEditingItem="@StartedEditingItem" CanceledEditingItem="@CanceledEditingItem" CommittedItemChanges="@CommittedItemChanges"
+                                                         @bind-SelectedItem="_selectedMedComp" SelectOnRowClick="true" RowClassFunc="SelectedRowClassFunc"
+                                                         Style="min-height:100px; width:100%">
+                                                <Columns>
+                                                    <PropertyColumn Title="No." Property="x => x.OrderNo" Sortable="false" Editable="false"
+                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
+                                                                    CellStyle="align-content:center; text-align:right" />
+                                                    <TemplateColumn Title="Composition" Sortable="false"
+                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
+                                                                    HeaderStyle="min-width:350px" Context="item">
+                                                        <CellTemplate>
+                                                            <MudText Typo="Typo.body1" Color="Color.Primary">@(item.Item.DdlItemMedicalComp != null ? item.Item.DdlItemMedicalComp.Value : "???")</MudText>
+                                                        </CellTemplate>
+                                                        <EditTemplate>
+                                                            <MudAutocomplete Clearable="true" CoerceText="true" CoerceValue="false" Readonly="@IsViewMode" Required="false" ShrinkLabel="true"
+                                                                             Class="proui-mudform-input" FullWidth="true" PopoverClass="proui-mudautocomplete-popover" InputClass="proui-mudautocomplete-input" ListClass="proui-mudautocomplete-list" ListItemClass="proui-mudautocomplete-listitem"
+                                                                             ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                                             AdornmentIcon="fa-solid fa-angle-down" Adornment="Adornment.End"
+                                                                             DebounceInterval="300" ToStringFunc=@(e => e != null ? e.Value : "")
+                                                                             Placeholder="Select composition..." T="DropdownSelectItem"
+                                                                             Value="@item.Item.DdlItemMedicalComp" ValueChanged="@(args => OnMedicalCompChanged(item.Item, args))"
+                                                                             SearchFunc="@SearchMedicalComposition" />
+                                                        </EditTemplate>
+                                                    </TemplateColumn>
+                                                    <PropertyColumn Title="Composition" Property="x => x.ObjectName" Sortable="false"
+                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
+                                                                    HeaderStyle="min-width:350px" Context="item">
+                                                        <EditTemplate>
+                                                            <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                                                          Class="proui-mudform-input"
+                                                                          ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                                          Placeholder="Composition Name"
+                                                                          @bind-Value=item.Item.ObjectName For="@(() => item.Item.ObjectName)" OnlyValidateIfDirty="true" MaxLength="255" />
+                                                        </EditTemplate>
+                                                    </PropertyColumn>
+                                                    <PropertyColumn Title="Quantity Desc" Property="x => x.QtyDesc" Sortable="false"
+                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
+                                                                    HeaderStyle="white-space:nowrap" CellStyle=@(IsViewMode || !_isEditingMedComp ? "text-align:right" : "")
+                                                                    Context="item">
+                                                        <EditTemplate>
+                                                            <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                                                          Class="proui-mudform-input"
+                                                                          ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                                          Placeholder="Quantity Description"
+                                                                          @bind-Value=item.Item.QtyDesc For="@(() => item.Item.QtyDesc)" OnlyValidateIfDirty="true" MaxLength="255" />
+                                                        </EditTemplate>
+                                                    </PropertyColumn>
+                                                    <PropertyColumn Title="Quantity" Property="x => x.Quantity" Sortable="false"
+                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
+                                                                    HeaderStyle="width:100px; max-width:80px" CellStyle=@(IsViewMode || !_isEditingMedComp ? "text-align:right" : "")
+                                                                    Context="item">
+                                                        <EditTemplate>
+                                                            <MudNumericField Clearable="true" HideSpinButtons="true" FullWidth="true" Immediate="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                                             Class="proui-mudform-input"
+                                                                             ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                                             Placeholder="Quantity" Format="#,##0.##" Step="0.1"
+                                                                             T="double?" @bind-Value="item.Item.Quantity" For="(() => item.Item.Quantity)"
+                                                                             Style="min-width:100px; text-align:right" />
+                                                        </EditTemplate>
+                                                    </PropertyColumn>
+                                                    <TemplateColumn Title="Unit" Sortable="false"
+                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
+                                                                    HeaderStyle="white-space:nowrap" Context="item">
+                                                        <CellTemplate>
+                                                            <MudText Typo="Typo.body1" Color="Color.Primary">@(item.Item.Unit != null ? item.Item.Unit.UnitSymbol : "???")</MudText>
+                                                        </CellTemplate>
+                                                        <EditTemplate>
+                                                            <MudSelect Clearable="true" FitContent="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                                       Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
+                                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                                       AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Primary"
+                                                                       Placeholder="Unit" T="string"
+                                                                       @bind-Value="@item.Item.UnitCode" For="(() => item.Item.UnitCode)">
+                                                                @foreach (var uom in _quantityUomList)
+                                                                {
+                                                                    <MudSelectItem T="string" Value="@uom.Key">@uom.Value</MudSelectItem>
+                                                                }
+                                                            </MudSelect>
+                                                        </EditTemplate>
+                                                    </TemplateColumn>
+                                                    <TemplateColumn Title="Action" Hidden=@IsViewMode Sortable="false" StickyRight="true"
+                                                                    CellClass="proui-muddatagrid-cell inline-editing"
+                                                                    HeaderStyle="white-space:nowrap"
+                                                                    CellStyle="padding-inline-end:4px; padding-inline-start:4px; padding-top: 2px !important; padding-bottom: 2px !important"
+                                                                    Context="item">
+                                                        <CellTemplate>
+                                                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="0">
+                                                                <MudIconButton Size="@Size.Medium" Color="Color.Primary" Class="proui-mudiconbutton"
+                                                                               Icon="fa-light fa-circle-chevron-up"
+                                                                               OnClick="@(() => MoveItemUp(item.Item))" />
+                                                                <MudIconButton Size="@Size.Medium" Color="Color.Primary" Class="proui-mudiconbutton"
+                                                                               Icon="fa-light fa-circle-chevron-down"
+                                                                               OnClick="@(() => MoveItemDown(item.Item))" />
+                                                                <MudIconButton Size="@Size.Medium" Color="Color.Error" Class="proui-mudiconbutton"
+                                                                               Icon="fa-light fa-trash-xmark"
+                                                                               OnClick="@(() => RemoveItem(item.Item))" />
+                                                            </MudStack>
+                                                        </CellTemplate>
+                                                        <EditTemplate>
+                                                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="0">
+                                                                <MudIconButton Size="@Size.Medium" Color="Color.Primary" Class="proui-mudiconbutton"
+                                                                               Icon="fa-light fa-circle-chevron-up"
+                                                                               OnClick="@(() => MoveItemUp(item.Item))" />
+                                                                <MudIconButton Size="@Size.Medium" Color="Color.Primary" Class="proui-mudiconbutton"
+                                                                               Icon="fa-light fa-circle-chevron-down"
+                                                                               OnClick="@(() => MoveItemDown(item.Item))" />
+                                                                <MudIconButton Size="@Size.Medium" Color="Color.Error" Class="proui-mudiconbutton"
+                                                                               Icon="fa-light fa-trash-xmark"
+                                                                               OnClick="@(() => RemoveItem(item.Item))" />
+                                                            </MudStack>
+                                                        </EditTemplate>
+                                                    </TemplateColumn>
+                                                </Columns>
+                                            </MudDataGrid>
+                                        </MudStack>
+                                    </MudItem>
+                                </MudGrid>
+                                <!-- MESSAGE DISPLAY AREA -->
+                                <MoogAlertMsgDisplay UIValidationMsgList="CurrentEditContext.GetValidationMessages()" WarningMsgList="WarningMsgList" InfoMsgList="InfoMsgList" ErrorMsgList="ErrorMsgList" WrappingStackStyle="padding: 26px 32px 30px 0px; max-height: 500px; overflow-y: auto" />
+                                <!-- STATUS BAR -->
+                                <MudPaper Class="proui-mudpaper-cruc-pg-status-bar" Elevation="0" Height="42px" Square="false">
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1" Style="height:100%; padding: 0px 16px">
+                                        @if (CurrentObject.Id > 0)
+                                        {
+                                            <MudText Typo="Typo.caption" Color="Color.Default">Created by </MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@CurrentObject!.CreatedUser</MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Default"> on </MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@(CurrentObject!.CreatedDateTimeText)</MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Default">| Last modified by </MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@CurrentObject!.ModifiedUser</MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Default"> on </MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@(CurrentObject!.ModifiedDateTimeText)</MudText>
+                                        }
+                                    </MudStack>
+                                </MudPaper>
+                            </MudPaper>
+                        </MudItem>
+                        <MudItem Class="pl-6" xs="3" Style="display: flex; flex-direction: column;height: 100%">
+                            <MudPaper Class="proui-mudpaper proui-paper-bordered pa-5" Elevation="0" Height="100%" Style="display:flex; flex-direction:column; position:relative; height:100%; flex:1; min-height: 0; overflow:auto">
+                                <MudGrid Spacing="5" Class="pt-4">
+                                    <MudItem xs="12">
+                                        <MudCarousel Class="mud-full-width" ShowArrows="false" ShowBullets="true" BulletsPosition="Position.End" EnableSwipeGesture="true" AutoCycle="false" TData="object" Style="min-height:540px">
+                                            <BulletTemplate Context="selected">
+                                                <div Class="mud-button-root mud-icon-button mud-icon-button-color-inherit mud-ripple mud-ripple-icon" style="padding:8px">
+                                                    <span class="mud-icon-button-label">
+                                                        <MudIcon Icon="@(selected ? "fas fa-image" : "far fa-image")" Color=@(selected ? Color.Primary : Color.Default) Size="Size.Medium" />
+                                                    </span>
+                                                </div>
+                                            </BulletTemplate>
+                                            <ChildContent>
+                                                @if (_images.Count > 0)
+                                                {
+                                                    foreach (AttachedImage img in _images)
+                                                    {
+                                                        <MudCarouselItem Transition="Transition.Slide" Color="Color.Default">
+                                                            <div class="d-flex">
+                                                                <MudImage Src="@img.ImageUrl" Elevation="0" Style="width:100%" />
+                                                            </div>
+                                                        </MudCarouselItem>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <MudCarouselItem Transition="Transition.Slide" Color="Color.Default">
+                                                        <MudImage Src="\image\no_img_available.jpg" Elevation="0" Style="width:100%" />
+                                                    </MudCarouselItem>
+                                                }
+                                            </ChildContent>
+                                        </MudCarousel>
+                                    </MudItem>
+                                    <MudItem Class="pt-4" xs="12">
+                                        <MudTooltip Text="Update Images" Arrow="true" Color="Color.Default">
+                                            <MudFab StartIcon="fas fa-images" Size="Size.Small" Color="Color.Primary" DropShadow="false" OnClick="OnUpdateImageClicked" />
+                                        </MudTooltip>
+                                    </MudItem>
+                                    <MudItem xs="12" Class="mt-2">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input"
+                                                      AdornmentIcon="fa-light fa-picture-in-picture" Adornment="Adornment.Start"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Placeholder="Thumbnail File Path"
+                                                      @bind-Value="CurrentObject!.PackageImagePath" For="@(() => CurrentObject!.PackageImagePath)" />
+                                    </MudItem>
+                                    <MudItem xs="12" Class="mt-2">
+                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                      Class="proui-mudform-input"
+                                                      AdornmentIcon="fa-light fa-image" Adornment="Adornment.Start"
+                                                      ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Placeholder="Medicine Content File Path"
+                                                      @bind-Value="CurrentObject!.ContentImagePath" For="@(() => CurrentObject!.ContentImagePath)" />
+                                    </MudItem>
+                                </MudGrid>
+                            </MudPaper>
+                        </MudItem>
+                    </MudGrid>
+                </MudTabPanel>
+                <MudTabPanel Text="Other Info" Class="proui-mudtabpanel" PanelClass="proui-mudtabpanel-panel" Icon="fa-duotone fa-circle-info">
+                    <MudPaper Class="proui-mudpaper proui-paper-bordered mt-6 mb-6 py-6 px-8" Elevation="0" Height="100%" Width="100%" Style="display:flex; flex-direction:column; overflow: hidden; position:relative">
+                        <MudGrid Spacing="3">
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+            </MudTabs>
+        </EditForm>
+    }
+</MudPaper>
+
+@code {
+
+    #region UI PARAM
+
+    List<DropdownSelectItem> _itemCategoryList = [];
+    List<UnitOfMeasure> _packageUnitList = [];
+    List<UnitOfMeasure> _consumableUnitList = [];
+    List<DropdownSelectItem> _currencyList = [];
+    List<DropdownDataList> _medicineTypeList = [];
+    List<DropDownListItem> _countryList = [];
+    DropDownListItem? _selectedCountry;
+    List<DropDownListItem> _itemUnitList = [];
+    string? _selectedCountryName;
+    string? _selectedMedCompName;
+    MudTextField<string>? _mtfObjName;
+    List<AttachedImage> _images = [];
+    MudDataGrid<MedicineComposition> _itemDataGrid = new();
+    MedicineComposition? _selectedMedComp;
+    int _selectedMedCompRowNo = -1;
+    IEnumerable<DropdownSelectItem> _medCompList = [];
+    IEnumerable<DropdownSelectItem> _quantityUomList = [];
+    IEnumerable<UnitOfMeasure> _qtyUomList = [];
+
+    IEnumerable<string> _laboratoryList = [];
+    IEnumerable<string> _manufacturerList = [];
+    IEnumerable<string> _localDistributorList = [];
+    IEnumerable<string> _importCompanyList = [];
+
+    MedicineComposition? _tempItemToAdd;
+    bool _canEditMedComp = true;
+    bool _isEditingMedComp = false;
+    #endregion
+
+    #region PAGE LIFECYCLE FUNCTIONS
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        UrlPrefix = "/pro/pms/medicine";
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        switch (CRUCMode)
+        {
+            case CRUDCModes.READ:
+                {
+                    CurrentObject = await Uow.Medicines.GetFullAsync(Id);
+                    IsViewMode = true;
+                }
+                break;
+            case CRUDCModes.CREATE:
+                {
+                    CurrentObject = new();
+                }
+                break;
+            case CRUDCModes.UPDATE:
+                CurrentObject = await Uow.Medicines.GetFullAsync(Id);
+                break;
+            case CRUDCModes.CLONE:
+                {
+                    var tempObj = await Uow.Medicines.GetAsync(Id);
+                    CurrentObject = tempObj!.DeepClone();
+                    CurrentObject!.Id = 0;
+                    CurrentObject!.ObjectCode = null;
+                }
+                break;
+        }
+
+        CurrentEditContext = new EditContext(CurrentObject!);
+
+        if (CurrentObject != null && CurrentObject.Id > 0)
+            _images = await Uow.AttachedImages.GetByLinkedObjectAsync(CurrentObject.Id, CurrentObject.GetType().Name);
+
+        await PopulatedUIControls();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            if (_mtfObjName != null && !IsViewMode)
+                await _mtfObjName!.FocusAsync();
+        }
+    }
+    #endregion
+
+    #region UI FUNCTIONS
+    void OnMedicineTypeChanged(int? medicineTypeId)
+    {
+        if (medicineTypeId.HasValue)
+        {
+            CurrentObject!.MedicineTypeId = medicineTypeId;
+            DropdownDataList? ddi = _medicineTypeList.SingleOrDefault<DropdownDataList?>(x => x.Id == medicineTypeId);
+
+            if (ddi != null)
+                CurrentObject!.MedicineTypeCode = ddi.ObjectCode;
+        }
+        else
+        {
+            CurrentObject!.MedicineTypeId = null;
+            CurrentObject!.MedicineTypeCode = null;
+        }
+    }
+
+    async Task OnUpdateImageClicked()
+    {
+        DialogParameters<AttachedImagesDiag> param = new();
+        param.Add(x => x.Images, _images);
+
+        var diagOptions = new DialogOptions
+        {
+            BackdropClick = false,
+            CloseButton = true,
+            CloseOnEscapeKey = false,
+            MaxWidth = MaxWidth.ExtraLarge,
+            Position = DialogPosition.Center
+        };
+
+        var dialog = await MudDialogSvc.ShowAsync<AttachedImagesDiag>($"IMAGE(S)", param, diagOptions);
+        var result = await dialog.Result;
+    }
+
+    void AddItem()
+    {
+        _tempItemToAdd = new()
+        {
+            OrderNo = CurrentObject!.Compositions.Count + 1
+        };
+
+        CurrentObject!.Compositions.Add(_tempItemToAdd);
+        // _itemDataGrid.SetEditingItemAsync(_tempItemToAdd);
+    }
+
+    void MoveItemUp(MedicineComposition medComp)
+    {
+        if (CurrentObject!.Compositions.Count > 1 && medComp.OrderNo!.Value > 1)
+        {
+            medComp.OrderNo--;
+
+            MedicineComposition? a = CurrentObject!.Compositions.FirstOrDefault(x => x.IsDeleted == false && x.OrderNo is not null && x.OrderNo == medComp.OrderNo && x != medComp);
+
+            if (a != null)
+                a!.OrderNo++;
+
+            CurrentObject!.Compositions = CurrentObject!.Compositions.OrderBy(x => x.OrderNo).ToList();
+        }
+    }
+
+    void MoveItemDown(MedicineComposition medComp)
+    {
+        if (CurrentObject!.Compositions.Count > 1 && CurrentObject!.Compositions.Count != medComp.OrderNo!.Value)
+        {
+            medComp.OrderNo++;
+
+            MedicineComposition? a = CurrentObject!.Compositions.FirstOrDefault(x => x.IsDeleted == false && x.OrderNo is not null && x.OrderNo == medComp.OrderNo && x != medComp);
+
+            if (a != null)
+                a!.OrderNo--;
+
+            CurrentObject!.Compositions = CurrentObject!.Compositions.OrderBy(x => x.OrderNo).ToList();
+        }
+    }
+
+    void RemoveItem(MedicineComposition item)
+    {
+        foreach (var medComp in CurrentObject!.Compositions.Where(x => !x.IsDeleted && x.OrderNo > item.OrderNo))
+        {
+            medComp.OrderNo--;
+        }
+
+        CurrentObject!.Compositions.Remove(item);
+    }
+
+    void StartedEditingItem(MedicineComposition item)
+    {
+
+    }
+
+    void CanceledEditingItem(MedicineComposition item)
+    {
+        if (_tempItemToAdd != null)
+        {
+            CurrentObject!.Compositions.RemoveAt(CurrentObject!.Compositions.FindIndex(x => x.OrderNo == item.OrderNo));
+            _tempItemToAdd = null;
+        }
+    }
+
+    Task<DataGridEditFormAction> CommittedItemChanges(MedicineComposition item)
+    {
+        _tempItemToAdd = null;
+
+        return Task.FromResult(DataGridEditFormAction.Close);
+    }
+
+    void OnMedCompSelectChanged(MedicineComposition item, int? value)
+    {
+        if (value.HasValue)
+        {
+            item.MedicalCompositionId = value;
+            DropdownSelectItem? ddi = _medCompList.SingleOrDefault<DropdownSelectItem>(x => x.Id == value);
+            if (ddi != null)
+            {
+                _selectedMedCompName = ddi.Value;
+                item.ObjectName = ddi.Value;
+                item.MedicalCompositionCode = ddi.Key;
+            }
+
+        }
+        else
+        {
+            item!.MedicalCompositionId = null;
+            item!.MedicalCompositionCode = null;
+            item!.ObjectName = null;
+            _selectedMedCompName = null;
+        }
+    }
+
+    async Task<IEnumerable<DropdownSelectItem>> SearchMedicalComposition(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return _medCompList;
+        }
+        else
+        {
+            return _medCompList.Where(x => !string.IsNullOrEmpty(x.Value) && x.Value.ToLower().Contains(value.ToLower()));
+        }
+    }
+
+    async Task OnMedicalCompChanged(MedicineComposition medComp, DropdownSelectItem? value)
+    {
+        medComp.DdlItemMedicalComp = value;
+
+        if (value != null)
+        {
+            medComp.MedicalCompositionId = value.Id;
+            medComp.MedicalCompositionCode = value.Key;
+        }
+        else
+        {
+            medComp.MedicalCompositionId = null;
+            medComp.MedicalCompositionCode = null;
+        }
+    }
+
+    async Task<IEnumerable<DropDownListItem>> SearchCountry(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return _countryList;
+        }
+        else
+        {
+            return _countryList.Where(x => !string.IsNullOrEmpty(x.ObjectName) && x.ObjectName.ToLower().Contains(value.ToLower())).Take(50);
+        }
+    }
+
+    async Task OnCountryChanged(DropDownListItem? value)
+    {
+        _selectedCountry = value;
+
+        if (value == null)
+        {
+            CurrentObject!.MfgCountryCode = null;    
+        }
+        else
+        {
+            CurrentObject!.MfgCountryCode = value.ObjectCode;
+        }
+    }
+    #endregion
+
+    #region DB UPDATE FUNCTIONS
+    protected override async Task ValidatePreSave()
+    {
+        WarningMsgList.Clear();
+
+        bool isDuplicated = await Uow.Medicines.IsDuplicateCodeAsync(CurrentObject!.Id, CurrentObject!.ObjectCode!);
+
+        if (isDuplicated)
+        {
+            WarningMsgList.Add("ObjectCode_Duplicate", $"Record with ObjectCode='{CurrentObject.ObjectCode}' is already existed.");
+        }
+    }
+
+    protected override Task PreSaveProcessing()
+    {
+        CurrentObject!.ObjectCode = CurrentObject!.ObjectCode!.ToUpper();
+        return base.PreSaveProcessing();
+    }
+
+    protected override async Task<bool> SaveAndCommitProcessing()
+    {
+        DateTime timestamp = DateTime.Now;
+
+        if (CurrentObject!.Id == 0)
+        {
+            CurrentObject!.CreatedUser = AuditTrailUser;
+            CurrentObject!.CreatedDateTime = timestamp;
+        }
+
+        CurrentObject!.ModifiedUser = AuditTrailUser;
+        CurrentObject!.ModifiedDateTime = timestamp;
+        int objId = await Uow.Medicines.CreateOrUpdateFullAsync(CurrentObject);
+
+        if (objId > 0 && _images.Count != 0)
+        {
+            foreach (AttachedImage img in _images)
+            {
+                if (img.Id == 0 && !img.IsDeleted)
+                {
+                    img.LinkedObjectType = CurrentObject!.GetType().Name;
+                    img.LinkedObjectId = objId;
+                    img.CreatedUser = AuditTrailUser;
+                    img.CreatedDateTime = timestamp;
+                    img.ModifiedUser = AuditTrailUser;
+                    img.ModifiedDateTime = timestamp;
+
+                    int imgId = await Uow.AttachedImages.InsertAsync(img);
+                }
+                else if (img.Id > 0)
+                {
+                    img.ModifiedUser = AuditTrailUser;
+                    img.ModifiedDateTime = timestamp;
+                    bool isImgUpd = await Uow.AttachedImages.UpdateAsync(img);
+                }
+            }
+        }
+
+        return objId > 0;
+    }
+
+    protected string SelectedRowClassFunc(MedicineComposition element, int rowNumber)
+    {
+        if (_selectedMedCompRowNo == rowNumber)
+        {
+            _selectedMedCompRowNo = -1;
+            return string.Empty;
+        }
+        else if (_selectedMedComp != null && _selectedMedComp.Equals(element))
+        {
+            _selectedMedCompRowNo = rowNumber;
+            return "moog-mud-datagrid-row moog-muddatagrid-row-selected";
+        }
+        else
+        {
+            return string.Empty;
+        }
+    }
+
+    async Task<IEnumerable<UnitOfMeasure>> SerachUoM(string value, CancellationToken token)
+    {
+        if (!string.IsNullOrEmpty(value))
+        {
+            return _qtyUomList.Take(88);
+        }
+        else
+        {
+            return _qtyUomList.Where(x => (x.ObjectName != null && x.ObjectName.Contains(value, StringComparison.OrdinalIgnoreCase)) || (x.UnitSymbol != null && x.UnitSymbol.Contains(value, StringComparison.OrdinalIgnoreCase)));
+        }
+    }
+    #endregion
+
+    #region INTERNAL FUNCTIONS
+    async Task PopulatedUIControls()
+    {
+        if (CurrentObject is null)
+            return;
+
+        _packageUnitList = await Uow.UoMs.GetByTypeAsync(UnitOfMeasureTypes.MEDICINE_PACKAGING);
+        _consumableUnitList = await Uow.UoMs.GetByTypeAsync(UnitOfMeasureTypes.MEDICINE_CONSUMABLE);
+        _medicineTypeList = await Uow.DropdownDataLists.GetForDropdownListAsync(DropdownDataSystems.PHARMACY_MANAGEMENT_SYSTEM, typeof(Medicine).Name, "MedicineTypeId");
+        _currencyList = await Uow.Currencies.GetForDropdownSelect1Async(null);
+
+        _countryList = await Uow.Countries.GetForDropdownSelect1Async();
+
+        if (!string.IsNullOrEmpty(CurrentObject!.MfgCountryCode))
+        {
+            _selectedCountry = _countryList.SingleOrDefault<DropDownListItem>(x => x.ObjectCode is not null && x.ObjectCode == CurrentObject!.MfgCountryCode);
+        }
+
+        _medCompList = await Uow.MedicalComps.GetForDropdownSelectAsync();
+        _quantityUomList = await Uow.UoMs.GetForDropdownAsync(null, UomTextDisplayOption.NameAndSymbol);
+        _qtyUomList = await Uow.UoMs.GetAllAsync();
+
+        if (string.IsNullOrEmpty(CurrentObject!.KhLicNo))
+        {
+            CurrentObject!.KhLicNo = "₁₂₃₄";
+        }
+
+        foreach (MedicineComposition medComp in CurrentObject!.Compositions)
+        {
+            if (medComp.MedicalCompositionId.HasValue)
+                medComp.DdlItemMedicalComp = _medCompList.SingleOrDefault<DropdownSelectItem>(x => x.Id == medComp.MedicalCompositionId);
+
+            if (!string.IsNullOrEmpty(medComp.UnitCode))
+                medComp.DdlItemUnit = _quantityUomList.SingleOrDefault<DropdownSelectItem>(x => x.Key == medComp.UnitCode);
+        }
+
+        StateHasChanged();
+    }
+    #endregion
+}

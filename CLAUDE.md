@@ -23,9 +23,19 @@ CoreLibrary/DataLayer/        # Shared data access layer (used by all web apps)
 WebApp/MoogleERP/             # Main ERP — Blazor Server host + WebAssembly client
 WebApp/MoogleERP/MoogleERP    # Moogle ERP App - Blazor Server Side
 WebApp/MoogleERP/MoogleERP/Components/Pages     # Moogle ERP App - All Blazor Front-end UI Pages
+WebApp/MoogleERP/MoogleERP/Components/Pages/Core    #All modules related to system core features
+WebApp/MoogleERP/MoogleERP/Components/Pages/FIN    #All modules related Finance
+WebApp/MoogleERP/MoogleERP/Components/Pages/HIM    #All modules related Home Inventory Management
+WebApp/MoogleERP/MoogleERP/Components/Pages/HMS    #All modules related Healthcare Management System
 WebApp/PruIT_CMDB_ITSM/       # IT CMDB/ITSM app — same pattern as MoogleERP
 MauiApp/MoogleMAUI/           # Cross-platform mobile app (.NET MAUI)
 ```
+
+## UI Conventions
+
+- Pages come in two styles: the original `moog-*` theme (`<Name>_MainPage.razor` / `<Name>_CRUCPage.razor`) and the newer ProUI theme (`<Name>_MainPagePro.razor` / `<Name>_CRUCPagePro.razor`, routes prefixed with `/pro`, CSS in `wwwroot/css/theme-proui/`).
+- The reference ProUI pages are `Components/Pages/RMS/Item/Item_MainPagePro.razor` and `Item_CRUCPagePro.razor`.
+- To convert a module to ProUI, run `/proui-convert <Module path>`, e.g. `/proui-convert HIM/MyStuff`.
 
 ## Architecture
 
