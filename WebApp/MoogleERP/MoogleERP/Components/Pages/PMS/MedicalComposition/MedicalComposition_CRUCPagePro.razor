@@ -230,7 +230,9 @@
 
     protected override Task PreSaveProcessing()
     {
-        CurrentObject!.ObjectCode = CurrentObject!.ObjectCode!.ToUpper();
+        if (!string.IsNullOrEmpty(CurrentObject!.ObjectCode))
+            CurrentObject!.ObjectCode = CurrentObject!.ObjectCode!.ToUpper();
+
         return base.PreSaveProcessing();
     }
 

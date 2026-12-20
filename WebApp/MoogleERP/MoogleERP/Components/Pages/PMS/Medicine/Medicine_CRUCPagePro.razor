@@ -104,7 +104,7 @@
                                         <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
                                                       Class="proui-mudform-input"
                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                                      AdornmentIcon="fa-light fa-link" Adornment="Adornment.Start" AdornmentColor="@Color.Primary"
+                                                      AdornmentIcon="fa-light fa-link" Adornment="Adornment.Start" AdornmentColor="@Color.Default"
                                                       Label="Info Link"
                                                       @bind-Value="CurrentObject!.ReferenceLink" For="@(() => CurrentObject!.ReferenceLink)" />
                                     </MudItem>
@@ -112,7 +112,7 @@
                                         <MudSelect Clearable="true" FitContent="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
                                                    Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
                                                    ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Primary"
+                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Default"
                                                    Label="Type" T="int?"
                                                    Value="CurrentObject!.MedicineTypeId" ValueChanged="OnMedicineTypeChanged">
                                             @foreach (var item in _medicineTypeList)
@@ -125,7 +125,7 @@
                                         <MudSelect Clearable="true" FitContent="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
                                                    Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
                                                    ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Primary"
+                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Default"
                                                    Label="Package Unit"
                                                    @bind-Value="CurrentObject!.PackageUnitCode">
                                             @foreach (var item in _packageUnitList)
@@ -138,7 +138,7 @@
                                         <MudSelect Clearable="true" FitContent="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
                                                    Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
                                                    ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Primary"
+                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Default"
                                                    Label="Consumable Unit" T="string"
                                                    @bind-Value="CurrentObject!.ConsumableUnitCode">
                                             @foreach (var item in _consumableUnitList)
@@ -159,7 +159,7 @@
                                         <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
                                                       Class="proui-mudform-input proui-mudform-mono"
                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                                      AdornmentIcon="fa-light fa-rectangle-barcode" Adornment="Adornment.Start" AdornmentColor="@Color.Primary"
+                                                      AdornmentIcon="fa-light fa-rectangle-barcode" Adornment="Adornment.Start" AdornmentColor="@Color.Default"
                                                       Label="Barcode"
                                                       @bind-Value="CurrentObject!.Barcode" For="@(() => CurrentObject!.Barcode)" />
                                     </MudItem>
@@ -266,25 +266,24 @@
                                                 </MudButton>
                                                 <MudSwitchM3 ReadOnly=@IsViewMode Class="proui-mudswitchm3 ml-2" Color="Color.Default"
                                                              ThumbIcon="material-symbols-rounded/check" ThumbOffIcon="material-symbols-rounded/close" Size="Size.Small"
-                                                             Label=@(_isEditingMedComp ? "Edit ON" : "Edit OFF")
-                                                             @bind-Value="_isEditingMedComp" Style=@(_isEditingMedComp ? "color:#00C853; font-weight:600" : "color:#B0BEC5")
-                                                             Disabled=!_canEditMedComp />
+                                                             Label=@(_isEditingMedComp ? "Edit ON" : "Edit OFF") 
+                                                             Value="_isEditingMedComp" ValueChanged="OnMedCompEditValueChanged" Style=@(_isEditingMedComp ? "color:#00C853; font-weight:600" : "color:#B0BEC5")
+                                                             Disabled=!_canEditMedComp T="bool" />
                                             </MudStack>
-                                            <MudDataGrid Bordered="false" Dense="true" FixedHeader="true" Hover="true" Loading="false" MultiSelection="false" Square="true" Striped="false"
-                                                         ColumnResizeMode="ResizeMode.None" Elevation="0" HorizontalScrollbar="true"
+                                            <MudDataGrid Bordered="false" Dense="true" FixedHeader="true" Hover="true" Loading=false MultiSelection="false" Square="true" Striped="false"
+                                                         ColumnResizeMode="ResizeMode.Container" Elevation="0" HorizontalScrollbar="true"
+                                                         Class="proui-muddatagrid"
                                                          HeaderClass="proui-muddatagrid-hdr proui-main-pg"
-                                                         RowClass="proui-muddatagrid-row"
+                                                         RowClass=@(!_isEditingMedComp || IsViewMode ? "proui-muddatagrid-row" : "proui-muddatagrid-row-inline-editing")
                                                          Items="@CurrentObject!.Compositions" T="MedicineComposition" Height="100%" @ref="_itemDataGrid"
                                                          ReadOnly=@(IsViewMode || !_canEditMedComp || !_isEditingMedComp) EditTrigger="DataGridEditTrigger.OnRowClick" EditMode="DataGridEditMode.Cell"
                                                          StartedEditingItem="@StartedEditingItem" CanceledEditingItem="@CanceledEditingItem" CommittedItemChanges="@CommittedItemChanges"
                                                          @bind-SelectedItem="_selectedMedComp" SelectOnRowClick="true" RowClassFunc="SelectedRowClassFunc"
-                                                         Style="min-height:100px; width:100%">
+                                                         Style=" min-height:100px; width:100%; height:100%">
                                                 <Columns>
                                                     <PropertyColumn Title="No." Property="x => x.OrderNo" Sortable="false" Editable="false"
-                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
                                                                     CellStyle="align-content:center; text-align:right" />
                                                     <TemplateColumn Title="Composition" Sortable="false"
-                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
                                                                     HeaderStyle="min-width:350px" Context="item">
                                                         <CellTemplate>
                                                             <MudText Typo="Typo.body1" Color="Color.Primary">@(item.Item.DdlItemMedicalComp != null ? item.Item.DdlItemMedicalComp.Value : "???")</MudText>
@@ -301,7 +300,6 @@
                                                         </EditTemplate>
                                                     </TemplateColumn>
                                                     <PropertyColumn Title="Composition" Property="x => x.ObjectName" Sortable="false"
-                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
                                                                     HeaderStyle="min-width:350px" Context="item">
                                                         <EditTemplate>
                                                             <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
@@ -312,7 +310,6 @@
                                                         </EditTemplate>
                                                     </PropertyColumn>
                                                     <PropertyColumn Title="Quantity Desc" Property="x => x.QtyDesc" Sortable="false"
-                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
                                                                     HeaderStyle="white-space:nowrap" CellStyle=@(IsViewMode || !_isEditingMedComp ? "text-align:right" : "")
                                                                     Context="item">
                                                         <EditTemplate>
@@ -324,7 +321,6 @@
                                                         </EditTemplate>
                                                     </PropertyColumn>
                                                     <PropertyColumn Title="Quantity" Property="x => x.Quantity" Sortable="false"
-                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
                                                                     HeaderStyle="width:100px; max-width:80px" CellStyle=@(IsViewMode || !_isEditingMedComp ? "text-align:right" : "")
                                                                     Context="item">
                                                         <EditTemplate>
@@ -332,12 +328,11 @@
                                                                              Class="proui-mudform-input"
                                                                              ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
                                                                              Placeholder="Quantity" Format="#,##0.##" Step="0.1"
-                                                                             T="double?" @bind-Value="item.Item.Quantity" For="(() => item.Item.Quantity)"
+                                                                             T="double?" @bind-Value="item.Item.Quantity" 
                                                                              Style="min-width:100px; text-align:right" />
                                                         </EditTemplate>
                                                     </PropertyColumn>
                                                     <TemplateColumn Title="Unit" Sortable="false"
-                                                                    CellClass=@("proui-muddatagrid-cell" + (IsViewMode || !_isEditingMedComp ? " spacious" : " data-align-top inline-editing"))
                                                                     HeaderStyle="white-space:nowrap" Context="item">
                                                         <CellTemplate>
                                                             <MudText Typo="Typo.body1" Color="Color.Primary">@(item.Item.Unit != null ? item.Item.Unit.UnitSymbol : "???")</MudText>
@@ -346,9 +341,9 @@
                                                             <MudSelect Clearable="true" FitContent="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
                                                                        Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
                                                                        ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                                                       AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Primary"
+                                                                       AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Default"
                                                                        Placeholder="Unit" T="string"
-                                                                       @bind-Value="@item.Item.UnitCode" For="(() => item.Item.UnitCode)">
+                                                                       @bind-Value="@item.Item.UnitCode" >
                                                                 @foreach (var uom in _quantityUomList)
                                                                 {
                                                                     <MudSelectItem T="string" Value="@uom.Key">@uom.Value</MudSelectItem>
@@ -357,33 +352,32 @@
                                                         </EditTemplate>
                                                     </TemplateColumn>
                                                     <TemplateColumn Title="Action" Hidden=@IsViewMode Sortable="false" StickyRight="true"
-                                                                    CellClass="proui-muddatagrid-cell inline-editing"
                                                                     HeaderStyle="white-space:nowrap"
                                                                     CellStyle="padding-inline-end:4px; padding-inline-start:4px; padding-top: 2px !important; padding-bottom: 2px !important"
                                                                     Context="item">
                                                         <CellTemplate>
                                                             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="0">
-                                                                <MudIconButton Size="@Size.Medium" Color="Color.Primary" Class="proui-mudiconbutton"
-                                                                               Icon="fa-light fa-circle-chevron-up"
+                                                                <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
+                                                                               Icon="fa-duotone fa-light fa-circle-chevron-up"
                                                                                OnClick="@(() => MoveItemUp(item.Item))" />
-                                                                <MudIconButton Size="@Size.Medium" Color="Color.Primary" Class="proui-mudiconbutton"
-                                                                               Icon="fa-light fa-circle-chevron-down"
+                                                                <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
+                                                                               Icon="fa-duotone fa-light fa-circle-chevron-down"
                                                                                OnClick="@(() => MoveItemDown(item.Item))" />
                                                                 <MudIconButton Size="@Size.Medium" Color="Color.Error" Class="proui-mudiconbutton"
-                                                                               Icon="fa-light fa-trash-xmark"
+                                                                               Icon="fa-duotone fa-light fa-trash-xmark"
                                                                                OnClick="@(() => RemoveItem(item.Item))" />
                                                             </MudStack>
                                                         </CellTemplate>
                                                         <EditTemplate>
                                                             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="0">
-                                                                <MudIconButton Size="@Size.Medium" Color="Color.Primary" Class="proui-mudiconbutton"
-                                                                               Icon="fa-light fa-circle-chevron-up"
+                                                                <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
+                                                                               Icon="fa-duotone fa-light fa-circle-chevron-up"
                                                                                OnClick="@(() => MoveItemUp(item.Item))" />
-                                                                <MudIconButton Size="@Size.Medium" Color="Color.Primary" Class="proui-mudiconbutton"
-                                                                               Icon="fa-light fa-circle-chevron-down"
+                                                                <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
+                                                                               Icon="fa-duotone fa-light fa-circle-chevron-down"
                                                                                OnClick="@(() => MoveItemDown(item.Item))" />
                                                                 <MudIconButton Size="@Size.Medium" Color="Color.Error" Class="proui-mudiconbutton"
-                                                                               Icon="fa-light fa-trash-xmark"
+                                                                               Icon="fa-duotone fa-light fa-trash-xmark"
                                                                                OnClick="@(() => RemoveItem(item.Item))" />
                                                             </MudStack>
                                                         </EditTemplate>
@@ -416,7 +410,7 @@
                         <MudItem Class="pl-6" xs="3" Style="display: flex; flex-direction: column;height: 100%">
                             <MudPaper Class="proui-mudpaper proui-paper-bordered pa-5" Elevation="0" Height="100%" Style="display:flex; flex-direction:column; position:relative; height:100%; flex:1; min-height: 0; overflow:auto">
                                 <MudGrid Spacing="5" Class="pt-4">
-                                    <MudItem xs="12">
+                                    <MudItem xs="12" Style="padding-top: 0px;">
                                         <MudCarousel Class="mud-full-width" ShowArrows="false" ShowBullets="true" BulletsPosition="Position.End" EnableSwipeGesture="true" AutoCycle="false" TData="object" Style="min-height:540px">
                                             <BulletTemplate Context="selected">
                                                 <div Class="mud-button-root mud-icon-button mud-icon-button-color-inherit mud-ripple mud-ripple-icon" style="padding:8px">
@@ -483,7 +477,7 @@
     }
 </MudPaper>
 
-@code {
+    @code {
 
     #region UI PARAM
 
@@ -603,6 +597,15 @@
 
         var dialog = await MudDialogSvc.ShowAsync<AttachedImagesDiag>($"IMAGE(S)", param, diagOptions);
         var result = await dialog.Result;
+    }
+
+    async Task OnMedCompEditValueChanged(bool value)
+    {
+        _isEditingMedComp = value;
+        if (!value)
+        {
+            CurrentObject!.Compositions.RemoveAll(x => string.IsNullOrEmpty(x.ObjectName) && string.IsNullOrEmpty(x.MedicalCompositionCode));
+        }
     }
 
     void AddItem()

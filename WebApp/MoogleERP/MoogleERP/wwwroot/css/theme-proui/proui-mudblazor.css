@@ -2603,8 +2603,6 @@
 
     > .mud-table-container {
         width: auto !important;
-        scrollbar-color: var(--tw-gray-300) var(--tw-gray-50);
-        scrollbar-width:auto;
     }
 
     & .mud-table-root .mud-table-head * .mud-table-cell {
@@ -2732,6 +2730,7 @@
                     font-size: var(--proui-fs-body);
                     font-weight: 600;
                     color: var(--ssv-pharma-blue);
+                    line-height: 120% !important;
                 }
             }
         }
@@ -2752,6 +2751,56 @@
             padding-inline-start: 16px !important;
             padding-inline-end: 12px !important;
             padding: 12px 0px 12px 16px !important;
+
+            &.sticky-left {
+                background-color: var(--tw-gray-50);
+            }
+
+            &.sticky-right {
+                background-color: #FFFFFF;
+            }
+        }
+    }
+
+    &:hover {
+        background-color: var(--tw-slate-100) !important;
+
+        > .sticky-left {
+            background-color: var(--tw-slate-100) !important;
+        }
+
+        > .sticky-right {
+            background-color: var(--tw-slate-100) !important;
+        }
+    }
+
+    &.selected {
+        border-left: var(--ssv-pharma-blue) 2px solid;
+        background-color: var(--tw-amber-50) !important;
+
+        > .sticky-left {
+            background-color: var(--tw-amber-50) !important;
+        }
+
+        > .sticky-right {
+            background-color: var(--tw-amber-50) !important;
+        }
+
+        &>.mud-table-cell {
+            color: var(--ssv-pharma-blue) !important;
+        }
+    }
+}
+
+.proui-muddatagrid-row-inline-editing {
+    background-color: #FFFFFF;
+
+    > td {
+        &.mud-table-cell {
+            font-size: var(--proui-fs-body) !important;
+            background-color: var(--tw-gray-100) !important;
+            color: var(--tw-slate-600) !important;
+            padding: 6px 6px 6px 6px !important;
 
             &.sticky-left {
                 background-color: var(--tw-gray-50);
