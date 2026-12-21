@@ -1,0 +1,221 @@
+@page "/pro/hms/healthcare-facility"
+
+@inherits MainPageBase<HealthcareFacility>
+<PageTitle>Healthcare Facility</PageTitle>
+<MudPaper Class="py-6" Elevation="0" Height="100%" Width="80%" Square="true" Style="background-color:transparent; min-height:0; display:flex; flex-direction:column">
+	<MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
+		<MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
+			<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
+				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
+					<MudIcon Icon="far fa-hospital" Color="Color.Primary" Size="Size.Large"></MudIcon>
+					<MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
+				</MudStack>
+				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="2" aria-label="action button group">
+					<MudButton Class="proui-mudbutton" DropShadow="false" Variant="Variant.Filled"
+							   StartIcon="fa-light fa-plus" IconSize="Size.Medium" Size="Size.Medium" Color="Color.Primary"
+							   OnClick="@(args => PerformCRUC(CRUDCModes.CREATE))">
+						Add New
+					</MudButton>
+				</MudStack>
+			</MudStack>
+			<MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-1" Style="border-color:var(--tw-gray-400)" />
+			<MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%" aria-label="Sub-header description">
+				<MudText Typo="Typo.body1" Color="Color.Dark">
+					Manage hospitals, clinics and other healthcare facilities with their contacts, links and addresses.
+				</MudText>
+			</MudStack>
+		</MudStack>
+	</MudPaper>
+	<MudStack Class="py-4" Row="true">
+		<MudTextField Clearable="true" Immediate="true" ReadOnly="false" Required="false" ShrinkLabel="true" Variant="Variant.Text"
+					  Class="proui-mudform-input"
+					  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+					  AdornmentIcon="fa-duotone fa-light fa-magnifying-glass" Adornment="Adornment.Start" AdornmentColor="Color.Primary"
+					  Placeholder="Search text here..."
+					  @bind-Value="SearchText" OnKeyDown="OnSearchTextBoxKeyDown" @ref=UITextBoxSearch Disabled=IsSearching />
+		<MudButton Class="proui-mudbutton" DropShadow="false" Color="Color.Surface" Size="Size.Medium" Variant="Variant.Outlined"
+				   StartIcon="fa-light fa-magnifying-glass" OnClick="OnSearchClicked">Search</MudButton>
+		<MudSwitchM3 ReadOnly=false Class="proui-mudswitchm3 ml-2" Color="Color.Default"
+					 ThumbIcon="material-symbols-rounded/check" ThumbOffIcon="material-symbols-rounded/close" Size="Size.Small"
+					 Label=@(_showLogo ? "Display Logo" : "No Logo")
+					 @bind-Value="_showLogo" Style=@(_showLogo ? "color:#00C853; font-weight:600" : "color:#B0BEC5") />
+	</MudStack>
+	<MudPaper Class="proui-mudpaper proui-paper-bordered" Elevation="0" Height="100%" Style="overflow:hidden">
+		<MudDataGrid Bordered="false" Dense="true" FixedHeader="true" Hover="true" Loading=@IsSearching MultiSelection="false" Square="true" Striped="false"
+					 ColumnResizeMode="ResizeMode.Container" Elevation="0" RowsPerPage="50" SortMode="SortMode.Multiple"
+					 Class="proui-muddatagrid" Height="calc(100% - var(--proui-muddatagrid-pager-height))" Style="height:100%" NoRecordsContent="DataGridZeroRecordContent"
+					 HeaderClass="proui-muddatagrid-hdr proui-main-pg"
+					 RowClass="proui-muddatagrid-row"
+					 SelectOnRowClick="true" RowClassFunc="SelectedRowClassFunc"
+					 @bind-SelectedItem=SelectedObject
+					 @ref="MainDataGrid" ServerData="ServerDataFunc" T="HealthcareFacility">
+			<Columns>
+				<TemplateColumn Title="Logo" Hidden="!_showLogo"
+								CellStyle="padding:2px !important; padding-inline-start:0px; padding-inline-end:0px"
+								Context="rowData">
+					<CellTemplate>
+						<MudImage Src=@(!string.IsNullOrEmpty(rowData.Item.LogoImagePath) ? rowData.Item.LogoImagePath : "image/img_not_found.png") Elevation="0" Height="88" Width="88" FallbackSrc="image/img_not_found.png" />
+					</CellTemplate>
+				</TemplateColumn>
+				<PropertyColumn Title="Name" Property="x => x.ObjectName" StickyLeft="true"
+								CellStyle="white-space:nowrap; font-weight:600; color:var(--ssv-pharma-blue)" />
+				<PropertyColumn Title="Name (kh)" Property="x => x.ObjectNameKh"
+								CellClass="hanuman-regular"
+								CellStyle="white-space:nowrap;  font-weight:600 !important; color:var(--ssv-pharma-blue); font-size:1rem !important; line-height: 80% !important" />
+				<PropertyColumn Title="Type" Property="x => x.FacilityTypeText" />
+				<PropertyColumn Title="Email" Property="x => x.Email" />
+				<PropertyColumn Title="Phone Line (1)" Property="x => x.PhoneLine1" />
+				<PropertyColumn Title="Phone Line (2)" Property="x => x.PhoneLine2" />
+				<TemplateColumn Title="Other Access" Sortable="false" Filterable="false" StickyRight="false"
+								CellStyle="padding-top: 4px !important; padding-bottom: 2px !important" Context="rowData">
+					<CellTemplate>
+						<MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center">
+							@if (!string.IsNullOrEmpty(rowData.Item.GoogleMapLink))
+							{
+								<MudLink Href="@rowData.Item.GoogleMapLink">
+									<MudIcon Icon="fa-duotone fa-light fa-location-dot" Color="Color.Primary" Style="font-size:20px" />
+								</MudLink>
+							}
+							else
+							{
+								<MudIcon Icon="fa-duotone fa-light fa-location-dot" Color="Color.Default" Style="font-size:20px; color:var(--material-blue-gray-100)" />
+							}
+							@if (!string.IsNullOrEmpty(rowData.Item.FacebookLink))
+							{
+								<MudLink Href="@rowData.Item.FacebookLink">
+									<MudIcon Icon="fab fa-facebook" Color="Color.Primary" Style="font-size:20px" />
+								</MudLink>
+							}
+							else
+							{
+								<MudIcon Icon="fab fa-facebook" Color="Color.Default" Style="font-size:20px; color:var(--material-blue-gray-100)" />
+							}
+							@if (!string.IsNullOrEmpty(rowData.Item.Website))
+							{
+								<MudLink Href="@rowData.Item.Website">
+									<MudIcon Icon="fa-duotone fa-light fa-globe-www" Color="Color.Primary" Style="font-size:20px" />
+								</MudLink>
+							}
+							else
+							{
+								<MudIcon Icon="fa-duotone fa-light fa-globe-www" Color="Color.Default" Style="font-size:20px; color:var(--material-blue-gray-100)" />
+							}
+						</MudStack>
+					</CellTemplate>
+				</TemplateColumn>
+				<PropertyColumn Title="ID" Property="x => x.ObjectCode"
+								CellClass="proui-font-mono" />
+				<TemplateColumn Title="Action" Sortable="false" Filterable="false" StickyRight="true"
+								HeaderStyle="width:300px; max-width:120px" CellStyle="padding: 0px 10px !important;">
+					<CellTemplate>
+						<MudStack Row="true" Spacing="0">
+							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Primary" DropShadow="false"
+										   Icon="fa-duotone fa-light fa-edit"
+										   OnClick="@(args => PerformCRUC(CRUDCModes.UPDATE, context.Item.Id))" />
+							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Success"
+										   Icon="fa-duotone fa-light fa-clone-plus"
+										   OnClick="@(args => PerformCRUC(CRUDCModes.CLONE, context.Item.Id))" />
+							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Info"
+										   Icon="fa-duotone fa-light fa-eye"
+										   OnClick="@(args => PerformCRUC(CRUDCModes.READ, context.Item.Id))" />
+							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Error"
+										   Icon="fa-duotone fa-light fa-trash-xmark"
+										   OnClick="@(args => DeleteRecord(context.Item))" />
+						</MudStack>
+					</CellTemplate>
+				</TemplateColumn>
+			</Columns>
+			<PagerContent>
+				<MudDataGridPager T="HealthcareFacility" Class="proui-muddatagrid-pager" PageSizeOptions="new[] { 10, 20, 30, 50, 80, 100 }" />
+			</PagerContent>
+		</MudDataGrid>
+	</MudPaper>
+</MudPaper>
+
+@code {
+	#region UI VARIABLES
+	bool _showLogo = true;
+	#endregion
+
+	#region PAGE LIFECYCLE FUNCTIONS
+	public override Task SetParametersAsync(ParameterView parameters)
+	{
+		UrlPrefix = "/pro/hms/healthcare-facility";
+		SearchParamName = "healthcareFaciltiySearchParam";
+		return base.SetParametersAsync(parameters);
+	}
+
+	protected override async Task OnInitializedAsync()
+	{
+		await Task.CompletedTask;
+	}
+	#endregion
+
+	#region UI FUNCTIONS
+	#endregion
+
+	#region UI BASE FUNCTIONS
+	protected override async Task<GridData<HealthcareFacility>> ServerDataFunc(GridState<HealthcareFacility> gridState, CancellationToken token)
+	{
+		if (IsSearching) return new GridData<HealthcareFacility>
+		{
+			Items = [],
+			TotalItems = 0
+		};
+
+		try
+		{
+			IsSearching = true;
+			int totalItemCount = 0;
+			//if (gridState.SortDefinitions.Count > 0)
+			//{
+			//	var firstSort = gridState.SortDefinitions.First();
+			//	result = firstSort.Descending
+			//		? result.OrderByDescending(firstSort.SortFunc).ToList()
+			//		: result.OrderBy(firstSort.SortFunc).ToList();
+			//}
+
+			if (gridState.FilterDefinitions.Any())
+			{
+				//var filterFunctions = gridState.FilterDefinitions.Select(x => x.GenerateFilterFunction());
+				//result = result
+				//	.Where(x => filterFunctions.All(f => f(x)))
+				//	.ToList();
+			}
+			else
+			{
+				var result = await Uow.HealthcareFacilities.SearchNewAsync(PageSize, MainDataGrid.CurrentPage + 1, SearchText);
+				MainDataList = result.Value;
+				totalItemCount = result.Key;
+			}
+
+			//var totalNumberOfFilteredItems = result.Count;
+
+			//result = result
+			//	.Skip(gridState.StartIndex)
+			//	.Take(gridState.Count)
+			//	.ToList();
+
+			return new GridData<HealthcareFacility>
+			{
+				Items = MainDataList,
+				TotalItems = totalItemCount
+			};
+		}
+		catch (Exception ex)
+		{
+			await JsRuntime.InvokeVoidAsync("console.error", ex.GetFullMessage());
+
+			return new GridData<HealthcareFacility>
+			{
+				Items = [],
+				TotalItems = 0
+			};
+		}
+		finally
+		{
+			IsSearching = false;
+		}
+	}
+    #endregion
+}

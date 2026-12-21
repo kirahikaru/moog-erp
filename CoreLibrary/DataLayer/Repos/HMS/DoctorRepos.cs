@@ -1,6 +1,7 @@
 ﻿using DataLayer.GlobalConstant;
 using DataLayer.Models.HMS;
 using Dapper.Contrib.Extensions;
+using DataLayer.Models.HRM;
 
 namespace DataLayer.Repos.HMS;
 

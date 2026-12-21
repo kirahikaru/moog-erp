@@ -2,7 +2,7 @@
 using DataLayer.AuxComponents.DataAnnotations;
 using DataLayer.GlobalConstant;
 
-namespace DataLayer.Models.SysCore;
+namespace DataLayer.Models.HRM;
 
 /// <summary>
 /// 

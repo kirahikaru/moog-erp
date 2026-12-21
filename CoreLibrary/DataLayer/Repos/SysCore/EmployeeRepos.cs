@@ -1,6 +1,7 @@
 ﻿using DataLayer.GlobalConstant;
 using System.Text.RegularExpressions;
 using Dapper.Contrib.Extensions;
+using DataLayer.Models.HRM;
 
 namespace DataLayer.Repos.SysCore;
 

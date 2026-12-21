@@ -6,6 +6,9 @@ public interface IKhDistrictRepos : IBaseRepos<KhDistrict>
 {
 	Task<KhDistrict?> GetFullAsync(int id);
 
+    Task<List<KhDistrict>> GetByProvinceAsync(int khProvinceId);
+    Task<List<KhDistrict>> GetByProvinceAsync(string khProvinceCode);
+
 	Task<List<DropDownListItem>> GetForDropdownSelect1Async(int? khProvinceId, string? searchText = null);
 	Task<List<DropDownListItem>> GetForDropdownSelectFullTextAsync(int? khProvinceId, string? searchText = null);
 
@@ -68,7 +71,37 @@ public class KhDistrictRepos(IDbContext dbContext) : BaseRepos<KhDistrict>(dbCon
             return null;
     }
 
-    public async Task<List<DropDownListItem>> GetForDropdownSelect1Async(int? khProvinceId, string? searchText = null)
+	public async Task<List<KhDistrict>> GetByProvinceAsync(int khProvinceId)
+    {
+		SqlBuilder sbSql = new();
+		DynamicParameters param = new();
+		sbSql.Where("t.IsDeleted=0");
+		sbSql.Where("t.KhProviceId=@KhProviceId");
+
+        param.Add("@KhProviceId", khProvinceId);
+
+		string sql = sbSql.AddTemplate($"SELECT * FROM {DbObject.MsSqlTable} t /**where**/").RawSql;
+
+		using var cn = DbContext.DbCxn;
+        return (await cn.QueryAsync<KhDistrict>(sql, param)).AsList();
+	}
+
+	public async Task<List<KhDistrict>> GetByProvinceAsync(string khProvinceCode)
+    {
+		SqlBuilder sbSql = new();
+		DynamicParameters param = new();
+		sbSql.Where("t.IsDeleted=0");
+		sbSql.Where("t.KhProviceCode=@KhProviceCode");
+
+		param.Add("@KhProviceCode", khProvinceCode);
+
+		string sql = sbSql.AddTemplate($"SELECT * FROM {DbObject.MsSqlTable} t /**where**/").RawSql;
+
+		using var cn = DbContext.DbCxn;
+		return (await cn.QueryAsync<KhDistrict>(sql, param)).AsList();
+	}
+
+	public async Task<List<DropDownListItem>> GetForDropdownSelect1Async(int? khProvinceId, string? searchText = null)
     {
         SqlBuilder sbSql = new();
         DynamicParameters param = new();

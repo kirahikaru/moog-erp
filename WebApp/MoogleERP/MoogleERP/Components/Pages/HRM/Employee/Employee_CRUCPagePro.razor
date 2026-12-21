@@ -1,0 +1,484 @@
+@page "/pro/hrm/employee/{CRUCMode}"
+@page "/pro/hrm/employee/{CRUCMode}/{id:int}"
+
+@inherits CRUCPageBase<Employee>
+
+<PageTitle>@HeaderTitle</PageTitle>
+<MudPaper Class="py-6" Elevation="0" Height="100%" Width="90%" Square="true" Style="background-color:transparent; min-height:0; display:flex; flex-direction:column">
+    <MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
+        <MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
+                    <MudIcon Icon="fa-duotone fa-id-card" Color="Color.Primary" Size="Size.Large"></MudIcon>
+                    <MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
+                    @if (CRUCMode == CRUDCModes.READ)
+                    {
+                        <MudChip Class="proui-mudchip-status" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text" T="string" Style="margin-top:-8px">VIEW</MudChip>
+                    }
+                    else if (CRUCMode == CRUDCModes.UPDATE)
+                    {
+                        <MudChip Class="proui-mudchip-status" Color="Color.Primary" Size="Size.Small" Variant="Variant.Text" T="string" Style="margin-top:-8px">UPDATE</MudChip>
+                    }
+                    else if (CRUCMode == CRUDCModes.CREATE)
+                    {
+                        <MudChip Class="proui-mudchip-status" Color="Color.Info" Size="Size.Small" Variant="Variant.Text" T="string" Style="margin-top:-8px">NEW</MudChip>
+                    }
+                    else if (CRUCMode == CRUDCModes.CLONE)
+                    {
+                        <MudChip Class="proui-mudchip-status" Color="Color.Info" Size="Size.Small" Variant="Variant.Text" T="string" Style="margin-top:-8px">NEW (Clone)</MudChip>
+                    }
+                </MudStack>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="2" aria-label="action button group">
+                    @if (IsViewMode)
+                    {
+                        <MudButton Variant="Variant.Filled" Size="Size.Medium" Color="Color.Default" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="Cancel" StartIcon="fa-light fa-xmark">
+                            Close
+                        </MudButton>
+                    }
+                    else
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Medium" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="@(() => Save(false))" StartIcon="fa-light fa-floppy-disk-circle-arrow-right">
+                            Save
+                        </MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Medium" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="@(() => Save(true))" StartIcon="fa-light fa-floppy-disk">
+                            Save & Close
+                        </MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Default" Size="Size.Medium" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="Cancel" StartIcon="fa-light fa-circle-xmark">
+                            Cancel
+                        </MudButton>
+                    }
+                </MudStack>
+            </MudStack>
+            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-1" Style="border-color:var(--tw-gray-400)" />
+            <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%" aria-label="Sub-header description">
+                <MudText Typo="Typo.body1" Color="Color.Dark">
+                    Record an employee's personal details, identity documents, contacts and employment terms.
+                </MudText>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+    @if (CurrentObject != null && CurrentEditContext != null)
+    {
+        <EditForm EditContext="CurrentEditContext" OnValidSubmit="SaveDummy" OnInvalidSubmit="SaveDummy" style="min-height:0; height:stretch; display:flex; flex-direction:column;">
+            <DataAnnotationsValidator />
+            <MudTabs Class="proui-mudtab mt-4" ActiveTabClass="proui-mudtab-active" TabButtonsClass="proui-mudtab-btn" TabHeaderClass="proui-mudtab-hdr" TabPanelsClass="proui-mudtab-tabpanel" Ripple="false">
+                <MudTabPanel Text="Main" Class="proui-mudtabpanel" PanelClass="proui-mudtabpanel-panel" Icon="fa-duotone fa-circle-house">
+                    <MudGrid Class="pt-4" Spacing="0" Style="max-height:100%">
+                        <MudItem xs="9" Style="display: flex; flex-direction: column; height: 100%">
+                            <MudPaper Class="proui-mudpaper proui-paper-bordered py-6 pl-8" Elevation="0" Height="100%" Style="display:flex; flex-direction:column; position:relative; height:100%; flex:1; min-height: 0; overflow:auto">
+                                <MudGrid Spacing="5" Class="pr-8" Style="max-height:100%; min-height:0; overflow-y:auto; scrollbar-color: var(--tw-gray-300) var(--tw-gray-50); scrollbar-width: auto;">
+                                    <MudItem xs="6">
+                                        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Start">
+                                            <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="true"
+                                                          Class="proui-mudform-input" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                          Label="Given Name"
+                                                          @bind-Value="CurrentObject!.GivenName" For="@(() => CurrentObject!.GivenName)" />
+                                            <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="true"
+                                                          Class="proui-mudform-input" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                          Label="Surname"
+                                                          @bind-Value="CurrentObject!.Surname" For="@(() => CurrentObject!.Surname)" />
+                                            <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                          Class="proui-mudform-input" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                          Label="Middle Name"
+                                                          @bind-Value="CurrentObject!.MiddleName" For="@(() => CurrentObject!.MiddleName)" />
+                                        </MudStack>
+                                    </MudItem>
+                                    <MudItem xs="4">
+                                        <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Start">
+                                            <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                          Class="proui-mudform-input proui-mudform-lang-kh" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                          Label="Surname (KH)" Placeholder="នាមត្រកូល"
+                                                          @bind-Value="CurrentObject!.SurnameKh" For="@(() => CurrentObject!.SurnameKh)" />
+                                            <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                          Class="proui-mudform-input proui-mudform-lang-kh" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                          Label="Given Name (KH)" Placeholder="នាមខ្លួន"
+                                                          @bind-Value="CurrentObject!.GivenNameKh" For="@(() => CurrentObject!.GivenNameKh)" />
+                                        </MudStack>
+                                    </MudItem>
+                                    <MudItem xs="2">
+                                        <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                      Class="proui-mudform-input proui-mudform-mono" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Employee ID"
+                                                      @bind-Value="CurrentObject!.ObjectCode" For="@(() => CurrentObject!.ObjectCode)" Style="text-transform:uppercase" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudDatePicker Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                       Class="proui-muddatepicker" ActionsClass="proui-muddatepicker-action" ToolbarClass="proui-muddatepicker-toolbar"
+                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                       AdornmentIcon="material-symbols-rounded/calendar_month" AdornmentColor=@Color.Primary
+                                                       Label="Date of Birth" Placeholder="DD-MMM-YYYY" DateFormat="dd-MMM-yyyy"
+                                                       @bind-Date="CurrentObject!.BirthDate" For="@(() => CurrentObject!.BirthDate)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudSelect Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false" FitContent="true"
+                                                   Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
+                                                   ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Default"
+                                                   Label="Gender" T="string"
+                                                   Value="@CurrentObject!.Gender" ValueChanged="OnGenderChanged">
+                                            @foreach (var gender in _genderList)
+                                            {
+                                                <MudSelectItem T="string" Value="@gender.Key">@gender.Value</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudSelect Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false" FitContent="true"
+                                                   Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
+                                                   ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Default"
+                                                   Label="Marital Status" T="string"
+                                                   @bind-Value="@CurrentObject!.MaritalStatus" For="@(() => CurrentObject!.MaritalStatus)">
+                                            @foreach (var item in _maritalStatusList)
+                                            {
+                                                <MudSelectItem T="string" Value="@item.Key">@item.Value</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudComboBox Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text" autocomplete="new-password"
+                                                     Class="proui-mudcombobox" PopoverClass="proui-mudcombobox-popover" TemplateClass="proui-mudcombobox-template" HighlightClass="proui-mudcombobox-highlight"
+                                                     Label="Nationality" T="string"
+                                                     @bind-Value="@CurrentObject.NatlCtyCode"
+                                                     ToStringFunc="@(e => string.IsNullOrEmpty(e) ? "" : _countryList.SingleOrDefault<DropDownListItem>(x => x.ObjectCode == e)?.ObjectName)">
+                                            <ChildContent>
+                                                @foreach (var cty in _countryList)
+                                                {
+                                                    <MudComboBoxItem T="string" Value="@cty.ObjectCode" Text="@cty.ObjectName">@cty.ObjectName</MudComboBoxItem>
+                                                }
+                                            </ChildContent>
+                                        </MudComboBox>
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                      Class="proui-mudform-input" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      AdornmentIcon="material-symbols-rounded/id_card" Adornment="Adornment.Start" AdornmentColor=@Color.Primary
+                                                      Label="National ID No."
+                                                      @bind-Value="CurrentObject!.NationalIdNum" For="@(() => CurrentObject!.NationalIdNum)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudDatePicker Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                       Class="proui-muddatepicker" ActionsClass="proui-muddatepicker-action" ToolbarClass="proui-muddatepicker-toolbar"
+                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                       AdornmentIcon="material-symbols-rounded/calendar_month" AdornmentColor=@Color.Primary
+                                                       Label="Expiry Date" Placeholder="DD-MMM-YYYY" DateFormat="dd-MMM-yyyy"
+                                                       @bind-Date="CurrentObject!.NationalIDExpiryDate" For="@(() => CurrentObject!.NationalIDExpiryDate)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                      Class="proui-mudform-input" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      AdornmentIcon="material-symbols-rounded/passport" Adornment="Adornment.Start" AdornmentColor=@Color.Primary
+                                                      Label="Passport No."
+                                                      @bind-Value="CurrentObject!.PassportNo" For="@(() => CurrentObject!.PassportNo)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudDatePicker Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                       Class="proui-muddatepicker" ActionsClass="proui-muddatepicker-action" ToolbarClass="proui-muddatepicker-toolbar"
+                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                       AdornmentIcon="material-symbols-rounded/calendar_month" AdornmentColor=@Color.Primary
+                                                       Label="Expiry Date" Placeholder="DD-MMM-YYYY" DateFormat="dd-MMM-yyyy"
+                                                       @bind-Date="CurrentObject!.PassportExpiryDate" For="@(() => CurrentObject!.PassportExpiryDate)" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                      Class="proui-mudform-input" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      AdornmentIcon="material-symbols-rounded/mobile" Adornment="Adornment.Start" AdornmentColor=@Color.Primary
+                                                      Label="Phone No. (1)"
+                                                      @bind-Value="CurrentObject!.PhoneLine1" For="@(() => CurrentObject!.PhoneLine1)" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                      Class="proui-mudform-input" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      AdornmentIcon="material-symbols-rounded/mobile" Adornment="Adornment.Start" AdornmentColor=@Color.Primary
+                                                      Label="Phone No. (2)"
+                                                      @bind-Value="CurrentObject!.PhoneLine2" For="@(() => CurrentObject!.PhoneLine2)" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                      Class="proui-mudform-input" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      AdornmentIcon="material-symbols-rounded/mail" Adornment="Adornment.Start" AdornmentColor=@Color.Primary
+                                                      Label="Email (Personal)"
+                                                      @bind-Value="CurrentObject!.PersonalEmail" For="@(() => CurrentObject!.PersonalEmail)" />
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                      Class="proui-mudform-input" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      AdornmentIcon="material-symbols-rounded/mail" Adornment="Adornment.Start" AdornmentColor=@Color.Primary
+                                                      Label="Email (Work)"
+                                                      @bind-Value="CurrentObject!.WorkEmail" For="@(() => CurrentObject!.WorkEmail)" />
+                                    </MudItem>
+                                    <MudItem xs="12" Class="proui-muditem-subsect-title">
+                                        <MudText Typo="Typo.h1">Employment Detail</MudText>
+                                    </MudItem>
+                                    <MudItem xs="6">
+                                        <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
+                                                      Class="proui-mudform-input" ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                      Label="Title"
+                                                      @bind-Value="CurrentObject!.JobTitle" For="@(() => CurrentObject!.JobTitle)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudSelect Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="true" FitContent="true"
+                                                   Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
+                                                   ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Default"
+                                                   Label="Contract Type" T="string"
+                                                   @bind-Value="@CurrentObject!.ContractType" For="@(() => CurrentObject!.ContractType)">
+                                            @foreach (var item in _contractTypeList)
+                                            {
+                                                <MudSelectItem T="string" Value="@item.Key">@item.Value</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudSelect Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="true" FitContent="true"
+                                                   Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
+                                                   ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                   AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Default"
+                                                   Label="Time Type" T="string"
+                                                   @bind-Value="@CurrentObject!.TimeType" For="@(() => CurrentObject!.TimeType)">
+                                            @foreach (var item in _timeTypeList)
+                                            {
+                                                <MudSelectItem T="string" Value="@item.Key">@item.Value</MudSelectItem>
+                                            }
+                                        </MudSelect>
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudDatePicker Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                       Class="proui-muddatepicker" ActionsClass="proui-muddatepicker-action" ToolbarClass="proui-muddatepicker-toolbar"
+                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                       AdornmentIcon="material-symbols-rounded/calendar_month" AdornmentColor=@Color.Primary
+                                                       Label="Joined On" Placeholder="DD-MMM-YYYY" DateFormat="dd-MMM-yyyy"
+                                                       @bind-Date="CurrentObject!.JoinedDate" For="@(() => CurrentObject!.JoinedDate)" />
+                                    </MudItem>
+                                    <MudItem xs="3">
+                                        <MudDatePicker Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                       Class="proui-muddatepicker" ActionsClass="proui-muddatepicker-action" ToolbarClass="proui-muddatepicker-toolbar"
+                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                       AdornmentIcon="material-symbols-rounded/calendar_month" AdornmentColor=@Color.Primary
+                                                       Label="Last Day" Placeholder="DD-MMM-YYYY" DateFormat="dd-MMM-yyyy"
+                                                       @bind-Date="CurrentObject!.LastDate" For="@(() => CurrentObject!.LastDate)" />
+                                    </MudItem>
+                                </MudGrid>
+                                <!-- MESSAGE DISPLAY AREA -->
+                                <MoogAlertMsgDisplay UIValidationMsgList="CurrentEditContext.GetValidationMessages()" WarningMsgList="WarningMsgList" InfoMsgList="InfoMsgList" ErrorMsgList="ErrorMsgList" WrappingStackStyle="padding: 26px 32px 30px 0px; max-height: 500px; overflow-y: auto" />
+                                <!-- STATUS BAR -->
+                                <MudPaper Class="proui-mudpaper-cruc-pg-status-bar" Elevation="0" Height="42px" Square="false">
+                                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1" Style="height:100%; padding: 0px 16px">
+                                        @if (CurrentObject.Id > 0)
+                                        {
+                                            <MudText Typo="Typo.caption" Color="Color.Default">Created by </MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@CurrentObject!.CreatedUser</MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Default"> on </MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@(CurrentObject!.CreatedDateTimeText)</MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Default">| Last modified by </MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@CurrentObject!.ModifiedUser</MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Default"> on </MudText>
+                                            <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@(CurrentObject!.ModifiedDateTimeText)</MudText>
+                                        }
+                                    </MudStack>
+                                </MudPaper>
+                            </MudPaper>
+                        </MudItem>
+                        <MudItem Class="pl-6" xs="3" Style="display: flex; flex-direction: column;height: 100%">
+                            <MudPaper Class="proui-mudpaper proui-paper-bordered pa-5" Elevation="0" Height="100%" Style="display:flex; flex-direction:column; position:relative; height:100%; flex:1; min-height: 0; overflow:auto">
+                                <MudGrid Spacing="1">
+                                    <MudItem xs="12" Style="padding-top:0px">
+                                        <MudCarousel Class="mud-full-width" ShowArrows="false" ShowBullets="true" BulletsPosition="Position.End" EnableSwipeGesture="true" AutoCycle="false" TData="object" Style="min-height:540px">
+                                            <BulletTemplate Context="selected">
+                                                <div Class="mud-button-root mud-icon-button mud-icon-button-color-inherit mud-ripple mud-ripple-icon" style="padding:8px">
+                                                    <span class="mud-icon-button-label">
+                                                        <MudIcon Icon="@(selected ? "fas fa-image" : "far fa-image")" Color=@(selected ? Color.Primary : Color.Default) Size="Size.Medium" />
+                                                    </span>
+                                                </div>
+                                            </BulletTemplate>
+                                            <ChildContent>
+                                                @if (_images.Count > 0)
+                                                {
+                                                    foreach (AttachedImage img in _images)
+                                                    {
+                                                        <MudCarouselItem Transition="Transition.Slide" Color="Color.Default">
+                                                            <div class="d-flex">
+                                                                <MudImage Src="@img.ImageUrl" Elevation="0" Style="width:100%" />
+                                                            </div>
+                                                        </MudCarouselItem>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <MudCarouselItem Transition="Transition.Slide" Color="Color.Default">
+                                                        <MudImage Src="\image\no_img_available.jpg" Elevation="0" Style="width:100%" />
+                                                    </MudCarouselItem>
+                                                }
+                                            </ChildContent>
+                                        </MudCarousel>
+                                    </MudItem>
+                                    <MudItem Class="pt-4" xs="12">
+                                        <MudTooltip Text="Update Images" Arrow="true" Color="Color.Default">
+                                            <MudFab StartIcon="fas fa-images" Size="Size.Small" Color="Color.Primary" DropShadow="false" OnClick="OnUpdateImageClicked" />
+                                        </MudTooltip>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudPaper>
+                        </MudItem>
+                    </MudGrid>
+                </MudTabPanel>
+                <MudTabPanel Text="Other Info" Class="proui-mudtabpanel" PanelClass="proui-mudtabpanel-panel" Icon="fa-duotone fa-circle-info">
+
+                </MudTabPanel>
+            </MudTabs>
+        </EditForm>
+    }
+</MudPaper>
+
+@code {
+
+    #region UI PARAM
+    List<DropDownListItem> _countryList = [];
+    List<DropdownSelectItem> _genderList = Genders.GetForDropdown();
+    List<DropdownSelectItem> _maritalStatusList = MaritalStatuses.GetForDropdown();
+    MudTextField<string>? _mtfObjName;
+    List<AttachedImage> _images = [];
+    List<DropdownSelectItem> _contractTypeList = EmployeeContractTypes.GetForDropdown();
+    List<DropdownSelectItem> _timeTypeList = EmployeeTimeTypes.GetForDropdown();
+    #endregion
+
+    #region PAGE LIFECYCLE FUNCTIONS
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        UrlPrefix = "/pro/core/employee";
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        switch (CRUCMode)
+        {
+            case CRUDCModes.READ:
+                {
+                    CurrentObject = await Uow.Employees.GetAsync(Id);
+                    IsViewMode = true;
+                }
+                break;
+            case CRUDCModes.CREATE:
+                {
+                    CurrentObject = new();
+                }
+                break;
+            case CRUDCModes.UPDATE:
+                CurrentObject = await Uow.Employees.GetAsync(Id);
+                break;
+            case CRUDCModes.CLONE:
+                {
+                    var tempObj = await Uow.Employees.GetAsync(Id);
+                    CurrentObject = tempObj!.DeepClone();
+                    CurrentObject!.Id = 0;
+                    CurrentObject!.ObjectCode = String.Empty;
+                }
+                break;
+        }
+
+        CurrentEditContext = new EditContext(CurrentObject!);
+
+        if (CurrentObject != null && CurrentObject.Id > 0)
+            _images = await Uow.AttachedImages.GetByLinkedObjectAsync(CurrentObject.Id, CurrentObject.GetType().Name);
+
+        await PopulatedUIControls();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            if (_mtfObjName != null && !IsViewMode)
+                await _mtfObjName!.FocusAsync();
+        }
+    }
+    #endregion
+
+    #region UI FUNCTIONS
+    async Task OnUpdateImageClicked()
+    {
+        DialogParameters<AttachedImagesDiag> param = new();
+        param.Add(x => x.Images, _images);
+
+        var diagOptions = new DialogOptions
+        {
+            BackdropClick = false,
+            CloseButton = true,
+            CloseOnEscapeKey = false,
+            MaxWidth = MaxWidth.Large,
+            Position = DialogPosition.Center
+        };
+
+        var dialog = await MudDialogSvc.ShowAsync<AttachedImagesDiag>($"IMAGE(S)", param, diagOptions);
+        var result = await dialog.Result;
+    }
+
+    void OnGenderChanged(string? value)
+    {
+        CurrentObject!.Gender = value;
+    }
+    #endregion
+
+    #region DB UPDATE FUNCTIONS
+    protected override async Task ValidatePreSave()
+    {
+        WarningMsgList.Clear();
+
+        bool isDuplicated = await Uow.Items.IsDuplicateCodeAsync(CurrentObject!.Id, CurrentObject!.ObjectCode!);
+
+        if (isDuplicated)
+        {
+            WarningMsgList.Add("ObjectCode_Duplicate", $"Record with ObjectCode='{CurrentObject.ObjectCode}' is already existed.");
+        }
+    }
+
+    protected override Task PreSaveProcessing()
+    {
+        CurrentObject!.ObjectCode = CurrentObject!.ObjectCode!.ToUpper();
+        CurrentObject!.ObjectName = CurrentObject!.FullNameEnText;
+        CurrentObject!.ObjectNameKh = CurrentObject!.FullNameKhText;
+        return base.PreSaveProcessing();
+    }
+
+    protected override async Task<bool> SaveAndCommitProcessing()
+    {
+        DateTime timestamp = DateTime.Now;
+
+        if (CurrentObject!.Id == 0)   //CREATE
+        {
+            CurrentObject!.CreatedUser = AuditTrailUser;
+            CurrentObject!.ModifiedUser = AuditTrailUser;
+            CurrentObject!.CreatedDateTime = timestamp;
+            CurrentObject!.ModifiedDateTime = timestamp;
+
+            int objId = await Uow.Employees.InsertAsync(CurrentObject!);
+
+            if (objId > 0)
+            {
+                CurrentObject!.Id = objId;
+                return true;
+            }
+            else return false;
+        }
+        else    // UPDATE
+        {
+            CurrentObject!.ModifiedUser = AuditTrailUser;
+            CurrentObject!.ModifiedDateTime = timestamp;
+
+            return await Uow.Employees.UpdateAsync(CurrentObject!);
+        }
+    }
+    #endregion
+
+    #region INTERNAL FUNCTIONS
+    async Task PopulatedUIControls()
+    {
+        _countryList = await Uow.Countries.GetForDropdownSelect1Async();
+    }
+    #endregion
+}
