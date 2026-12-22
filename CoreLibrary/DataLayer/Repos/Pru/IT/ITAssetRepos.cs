@@ -1,6 +1,7 @@
 ﻿using Dapper.Contrib.Extensions;
 using Dapper.FastCrud;
 using DataLayer.GlobalConstant.Pru;
+using DataLayer.Models.HRM;
 using DataLayer.Models.Pru.IT;
 using static Dapper.SqlMapper;
 using PruHR=DataLayer.Models.Pru.HR;

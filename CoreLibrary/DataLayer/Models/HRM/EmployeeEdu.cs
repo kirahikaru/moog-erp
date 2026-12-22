@@ -1,15 +1,15 @@
 ﻿using Dapper.Contrib.Extensions;
-namespace DataLayer.Models.SysCore;
+namespace DataLayer.Models.HRM;
 
 
-[Table("EmployeeEducation")]
-public class EmployeeEducation : AuditObject
+[Table("EmployeeEdu"), DisplayName("Employee Education")]
+public class EmployeeEdu : AuditObject
 {
 	[Computed, ReadOnly(true), Write(false)]
-	public new static string MsSqlTableName => typeof(EmployeeEducation).Name;
+	public new static string MsSqlTableName => typeof(EmployeeEdu).Name;
 
 	[Computed, ReadOnly(true), Write(false)]
-	public new static string PgTableName => $"employee_education";
+	public new static string PgTableName => $"employee_edu";
 
 	[Computed, Write(false), ReadOnly(true)]
 	public static string MsSqlTable => DatabaseObj.GetTable(SchemaName, MsSqlTableName, DatabaseTypes.MSSQL);
@@ -22,9 +22,10 @@ public class EmployeeEducation : AuditObject
 
 	#region *** DATABASE FIELDS ***
 	public int? EmployeeId { get; set; }
-    public int? EducationQaulificationId { get; set; }
-    public string? EducationFieldOfStudyId { get; set; }
-    public DateTime? MonthFrom { get; set; }
+    public string? EduQualCode { get; set; }
+    public int? EduFoSId { get; set; }
+	public string? EduFoSCode { get; set; }
+	public DateTime? MonthFrom { get; set; }
     public DateTime? MonthTo { get; set; }
     public bool IsVerfied { get; set; }
     #endregion

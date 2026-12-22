@@ -4,27 +4,27 @@
 <PageTitle>@HeaderTitle</PageTitle>
 <MudPaper Class="py-6" Elevation="0" Height="100%" Width="80%" Square="true" Style="background-color:transparent; min-height:0; display:flex; flex-direction:column">
 	<MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
-        <MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
-            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
+		<MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
+			<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
+				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
 					<MudIcon Icon="fa-duotone fa-disease" Color="Color.Primary" Size="Size.Large"></MudIcon>
-                    <MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
-                </MudStack>
-                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="2" aria-label="action button group">
-                    <MudButton Class="proui-mudbutton" DropShadow="false" Variant="Variant.Filled"
-                               StartIcon="fa-light fa-plus" IconSize="Size.Medium" Size="Size.Medium" Color="Color.Primary"
-                               OnClick="@(args => PerformCRUC(CRUDCModes.CREATE))">
-                        Add New
-                    </MudButton>
-                </MudStack>
-            </MudStack>
-            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-1" Style="border-color:var(--tw-gray-400)" />
-            <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%" aria-label="Sub-header description">
-                <MudText Typo="Typo.body1" Color="Color.Dark">
-                    Browse and maintain the master list of diseases used across healthcare records.
-                </MudText>
-            </MudStack>
-        </MudStack>
+					<MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
+				</MudStack>
+				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="2" aria-label="action button group">
+					<MudButton Class="proui-mudbutton" DropShadow="false" Variant="Variant.Filled"
+							   StartIcon="fa-light fa-plus" IconSize="Size.Medium" Size="Size.Medium" Color="Color.Primary"
+							   OnClick="@(args => PerformCRUC(CRUDCModes.CREATE))">
+						Add New
+					</MudButton>
+				</MudStack>
+			</MudStack>
+			<MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-1" Style="border-color:var(--tw-gray-400)" />
+			<MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%" aria-label="Sub-header description">
+				<MudText Typo="Typo.body1" Color="Color.Dark">
+					Maintain the list of diseases used for diagnoses and medical records.
+				</MudText>
+			</MudStack>
+		</MudStack>
 	</MudPaper>
 	<MudStack Class="py-4" Row="true">
 		<MudTextField Clearable="true" Immediate="true" ReadOnly="false" Required="false" ShrinkLabel="true" Variant="Variant.Text"
@@ -44,15 +44,14 @@
 					 RowClass="proui-muddatagrid-row"
 					 SelectOnRowClick="true" RowClassFunc="SelectedRowClassFunc"
 					 @bind-SelectedItem=SelectedObject
-					 @ref="MainDataGrid" ServerData="ServerDataFunc" T="Disease">
+					 @ref="MainDataGrid" ServerData="ServerDataFunc"
+					 T="Disease">
 			<Columns>
-				<PropertyColumn Title="Name" Property="x => x.ObjectName" StickyLeft="true" Editable="false" Filterable="false" Resizable="true" Sortable="false"
-								CellStyle="font-weight:600" />
-				<PropertyColumn Title="Name (Khmer)" Property="x => x.ObjectNameKh" Editable="false" Filterable="false" Resizable="true" Sortable="false"
-								CellClass="hanuman-regular"
-								HeaderStyle="white-space:nowrap" />
-				<PropertyColumn Title="ID" Property="x => x.ObjectCode" Editable="false" Filterable="false" Resizable="true" Sortable="false"
-								CellClass="proui-font-mono" />
+				<PropertyColumn Title="Name" Property="x => x.ObjectName" StickyLeft="true"
+								CellStyle="font-weight:500" />
+				<PropertyColumn Title="Name (kh)" Property="x => x.ObjectNameKh" />
+				<PropertyColumn Title="ID" Property="x => x.ObjectCode"
+								CellClass="proui-font-mono" CellStyle="white-space:nowrap" />
 				<TemplateColumn Title="Action" Editable="false" Filterable="false" Resizable="true" Sortable="false" StickyRight="true"
 								HeaderStyle="width:300px; max-width:120px" CellStyle="padding: 0px 10px !important;">
 					<CellTemplate>
@@ -60,7 +59,7 @@
 							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Primary" DropShadow="false"
 										   Icon="fa-duotone fa-light fa-edit"
 										   OnClick="@(args => PerformCRUC(CRUDCModes.UPDATE, context.Item.Id))" />
-							<MudIconButton Size="Size.Small" Color="Color.Success" Class="proui-mudiconbutton"
+							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Success"
 										   Icon="fa-duotone fa-light fa-clone-plus"
 										   OnClick="@(args => PerformCRUC(CRUDCModes.CLONE, context.Item.Id))" />
 							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Info"
@@ -79,6 +78,7 @@
 		</MudDataGrid>
 	</MudPaper>
 </MudPaper>
+
 @code {
 	#region UI VARIABLES
 
