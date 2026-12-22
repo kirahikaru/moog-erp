@@ -4,6 +4,7 @@ using DataLayer.Repos.FIN;
 using DataLayer.Repos.HMS;
 using DataLayer.Repos.Hobby;
 using DataLayer.Repos.HomeInventory;
+using DataLayer.Repos.HRM;
 using DataLayer.Repos.LIB;
 using DataLayer.Repos.PMS;
 using DataLayer.Repos.RMS;

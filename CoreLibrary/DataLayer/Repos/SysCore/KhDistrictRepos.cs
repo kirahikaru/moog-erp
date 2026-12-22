@@ -76,11 +76,13 @@ public class KhDistrictRepos(IDbContext dbContext) : BaseRepos<KhDistrict>(dbCon
 		SqlBuilder sbSql = new();
 		DynamicParameters param = new();
 		sbSql.Where("t.IsDeleted=0");
-		sbSql.Where("t.KhProviceId=@KhProviceId");
+		sbSql.Where("t.KhProvinceId=@KhProvinceId");
 
-        param.Add("@KhProviceId", khProvinceId);
+        sbSql.OrderBy("t.ObjectName ASC");
 
-		string sql = sbSql.AddTemplate($"SELECT * FROM {DbObject.MsSqlTable} t /**where**/").RawSql;
+        param.Add("@KhProvinceId", khProvinceId);
+
+		string sql = sbSql.AddTemplate($"SELECT * FROM {DbObject.MsSqlTable} t /**where**/ /**orderby**/").RawSql;
 
 		using var cn = DbContext.DbCxn;
         return (await cn.QueryAsync<KhDistrict>(sql, param)).AsList();
@@ -93,9 +95,11 @@ public class KhDistrictRepos(IDbContext dbContext) : BaseRepos<KhDistrict>(dbCon
 		sbSql.Where("t.IsDeleted=0");
 		sbSql.Where("t.KhProviceCode=@KhProviceCode");
 
+		sbSql.OrderBy("t.ObjectName ASC");
+
 		param.Add("@KhProviceCode", khProvinceCode);
 
-		string sql = sbSql.AddTemplate($"SELECT * FROM {DbObject.MsSqlTable} t /**where**/").RawSql;
+		string sql = sbSql.AddTemplate($"SELECT * FROM {DbObject.MsSqlTable} t /**where**/ /**orderby**/").RawSql;
 
 		using var cn = DbContext.DbCxn;
 		return (await cn.QueryAsync<KhDistrict>(sql, param)).AsList();

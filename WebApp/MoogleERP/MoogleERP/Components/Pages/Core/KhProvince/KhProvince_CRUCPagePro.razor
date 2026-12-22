@@ -207,104 +207,84 @@
                 <MudTabPanel Text="Other Info" Class="proui-mudtabpanel" PanelClass="proui-mudtabpanel-panel" Icon="fa-duotone fa-circle-info">
                     <MudPaper Class="proui-mudpaper proui-paper-bordered mt-5 py-6 px-8" Elevation="0" Height="100%" Width="100%" Style="display:flex; flex-direction:column; overflow: hidden; position:relative">
                         <MudGrid Spacing="3">
-                            <MudItem xs="12" Class="proui-muditem-subsect-title">
-                                <MudText Typo="Typo.h1">Composition</MudText>
+                            <MudItem xs="12" >
+                                <MudText Typo="Typo.h3" Color="Color.Dark">District Under This Province</MudText>
                             </MudItem>
                             <MudItem xs="12">
                                 <MudStack Spacing="2" Justify=Justify.FlexStart>
                                     <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Justify=Justify.FlexStart>
                                         <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" DropShadow="false" FullWidth="false" Class="proui-mudbutton"
                                                    StartIcon="fa-solid fa-plus" IconSize="Size.Small" IconColor="Color.Primary"
-                                                   OnClick="AddItem" Disabled=@(!_canEditMedComp || !_isEditingMedComp)>
-                                            Add Composition
+                                                   OnClick="AddKhDistrict" Disabled=@(!_canEditKhDistrict || !_isEditingKhDistrict)>
+                                            Add District
                                         </MudButton>
                                         <MudSwitchM3 ReadOnly=@IsViewMode Class="proui-mudswitchm3 ml-2" Color="Color.Default"
                                                      ThumbIcon="material-symbols-rounded/check" ThumbOffIcon="material-symbols-rounded/close" Size="Size.Small"
-                                                     Label=@(_isEditingMedComp ? "Edit ON" : "Edit OFF")
-                                                     Value="_isEditingMedComp" ValueChanged="OnMedCompEditValueChanged" Style=@(_isEditingMedComp ? "color:#00C853; font-weight:600" : "color:#B0BEC5")
-                                                     Disabled=!_canEditMedComp T="bool" />
+                                                     Label=@(_isEditingKhDistrict ? "Edit ON" : "Edit OFF")
+                                                     Value="_isEditingKhDistrict" ValueChanged="OnKhDistrictEditValueChanged" Style=@(_isEditingKhDistrict ? "color:#00C853; font-weight:600" : "color:#B0BEC5")
+                                                     Disabled=!_canEditKhDistrict T="bool" />
                                     </MudStack>
                                     <MudDataGrid Bordered="false" Dense="true" FixedHeader="true" Hover="true" Loading=false MultiSelection="false" Square="true" Striped="false"
-                                                 ColumnResizeMode="ResizeMode.Container" Elevation="0" HorizontalScrollbar="true"
+                                                 ColumnResizeMode="ResizeMode.Container" Elevation="0" HorizontalScrollbar="true" QuickFilter="GridQuickFilterKhDistrict"
                                                  Class="proui-muddatagrid"
                                                  HeaderClass="proui-muddatagrid-hdr proui-main-pg"
-                                                 RowClass=@(!_isEditingMedComp || IsViewMode ? "proui-muddatagrid-row" : "proui-muddatagrid-row-inline-editing")
-                                                 Items="@CurrentObject!.Compositions" T="MedicineComposition" Height="100%" @ref="_itemDataGrid"
-                                                 ReadOnly=@(IsViewMode || !_canEditMedComp || !_isEditingMedComp) EditTrigger="DataGridEditTrigger.OnRowClick" EditMode="DataGridEditMode.Cell"
-                                                 StartedEditingItem="@StartedEditingItem" CanceledEditingItem="@CanceledEditingItem" CommittedItemChanges="@CommittedItemChanges"
-                                                 @bind-SelectedItem="_selectedMedComp" SelectOnRowClick="true" RowClassFunc="SelectedRowClassFunc"
+                                                 RowClass=@(!_isEditingKhDistrict || IsViewMode ? "proui-muddatagrid-row" : "proui-muddatagrid-row-inline-editing")
+                                                 Items="@CurrentObject!.Districts" T="KhDistrict" Height="100%" @ref="_khDistrictGrid" 
+                                                 ReadOnly=@(IsViewMode || !_canEditKhDistrict || !_isEditingKhDistrict) EditTrigger="DataGridEditTrigger.OnRowClick" EditMode="DataGridEditMode.Cell"
+                                                 StartedEditingItem="@StartedEditingKhDistrict" CanceledEditingItem="@CanceledEditingKhDistrict" CommittedItemChanges="@CommittedItemChanges"
+                                                 @bind-SelectedItem="_selKhDistrict" SelectOnRowClick="true" RowClassFunc="SelectedRowClassFunc"
                                                  Style=" min-height:100px; width:100%; height:100%">
                                         <Columns>
-                                            <PropertyColumn Title="No." Property="x => x.OrderNo" Sortable="false" Editable="false"
-                                                            CellStyle="align-content:center; text-align:right" />
-                                            <TemplateColumn Title="Composition" Sortable="false"
-                                                            HeaderStyle="min-width:350px" Context="item">
-                                                <CellTemplate>
-                                                    <MudText Typo="Typo.body1" Color="Color.Primary">@(item.Item.DdlItemMedicalComp != null ? item.Item.DdlItemMedicalComp.Value : "???")</MudText>
-                                                </CellTemplate>
-                                                <EditTemplate>
-                                                    <MudAutocomplete Clearable="true" CoerceText="true" CoerceValue="false" Readonly="@IsViewMode" Required="false" ShrinkLabel="true"
-                                                                     Class="proui-mudform-input" FullWidth="true" PopoverClass="proui-mudautocomplete-popover" InputClass="proui-mudautocomplete-input" ListClass="proui-mudautocomplete-list" ListItemClass="proui-mudautocomplete-listitem"
-                                                                     ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                                                     AdornmentIcon="fa-solid fa-angle-down" Adornment="Adornment.End"
-                                                                     DebounceInterval="300" ToStringFunc=@(e => e != null ? e.Value : "")
-                                                                     Placeholder="Select composition..." T="DropdownSelectItem"
-                                                                     Value="@item.Item.DdlItemMedicalComp" ValueChanged="@(args => OnMedicalCompChanged(item.Item, args))"
-                                                                     SearchFunc="@SearchMedicalComposition" />
-                                                </EditTemplate>
-                                            </TemplateColumn>
-                                            <PropertyColumn Title="Composition" Property="x => x.ObjectName" Sortable="false"
-                                                            HeaderStyle="min-width:350px" Context="item">
+                                            <PropertyColumn Title="Name" Property="x => x.NameEn" Sortable="false"
+                                                            HeaderStyle="white-space:nowrap" CellStyle="white-space:nowrap" Context="item">
                                                 <EditTemplate>
                                                     <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
                                                                   Class="proui-mudform-input"
                                                                   ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                                                  Placeholder="Composition Name"
-                                                                  @bind-Value=item.Item.ObjectName For="@(() => item.Item.ObjectName)" OnlyValidateIfDirty="true" MaxLength="255" />
+                                                                  Placeholder="Name"
+                                                                  @bind-Value=item.Item.NameEn MaxLength="255" />
                                                 </EditTemplate>
                                             </PropertyColumn>
-                                            <PropertyColumn Title="Quantity Desc" Property="x => x.QtyDesc" Sortable="false"
-                                                            HeaderStyle="white-space:nowrap" CellStyle=@(IsViewMode || !_isEditingMedComp ? "text-align:right" : "")
+                                            <PropertyColumn Title="Name (KH)" Property="x => x.NameKh" Sortable="false"
+                                                CellClass="proui-font-kh"
+                                                            HeaderStyle="white-space:nowrap" CellStyle="white-space:nowrap" 
                                                             Context="item">
                                                 <EditTemplate>
                                                     <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
-                                                                  Class="proui-mudform-input"
+                                                                  Class="proui-mudform-input proui-mudform-lang-kh"
                                                                   ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                                                  Placeholder="Quantity Description"
-                                                                  @bind-Value=item.Item.QtyDesc For="@(() => item.Item.QtyDesc)" OnlyValidateIfDirty="true" MaxLength="255" />
+                                                                  Placeholder="ឈ្មោះខ្មែរ"
+                                                                  @bind-Value=item.Item.NameKh For="@(() => item.Item.ObjectName)" OnlyValidateIfDirty="true" MaxLength="255" />
                                                 </EditTemplate>
                                             </PropertyColumn>
-                                            <PropertyColumn Title="Quantity" Property="x => x.Quantity" Sortable="false"
-                                                            HeaderStyle="width:100px; max-width:80px" CellStyle=@(IsViewMode || !_isEditingMedComp ? "text-align:right" : "")
+                                            <PropertyColumn Title="Type" Property="x => x.TypeText" Sortable="false"
+                                                            HeaderStyle="white-space:nowrap" CellStyle="white-space:nowrap"
                                                             Context="item">
                                                 <EditTemplate>
-                                                    <MudNumericField Clearable="true" HideSpinButtons="true" FullWidth="true" Immediate="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
-                                                                     Class="proui-mudform-input"
-                                                                     ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                                                     Placeholder="Quantity" Format="#,##0.##" Step="0.1"
-                                                                     T="double?" @bind-Value="item.Item.Quantity"
-                                                                     Style="min-width:100px; text-align:right" />
-                                                </EditTemplate>
-                                            </PropertyColumn>
-                                            <TemplateColumn Title="Unit" Sortable="false"
-                                                            HeaderStyle="white-space:nowrap" Context="item">
-                                                <CellTemplate>
-                                                    <MudText Typo="Typo.body1" Color="Color.Primary">@(item.Item.Unit != null ? item.Item.Unit.UnitSymbol : "???")</MudText>
-                                                </CellTemplate>
-                                                <EditTemplate>
-                                                    <MudSelect Clearable="true" FitContent="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                    <MudSelect Clearable="true" FitContent="true" FullWidth="false" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
                                                                Class="proui-mudform-input" PopoverClass="proui-mudselect-popover" InputClass="proui-mudselect-input" ListClass="proui-mudselect-list" OuterClass="proui-mudselect-outer"
                                                                ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
                                                                AdornmentIcon="fa-solid fa-angle-down" AdornmentColor="Color.Default"
-                                                               Placeholder="Unit" T="string"
-                                                               @bind-Value="@item.Item.UnitCode">
-                                                        @foreach (var uom in _quantityUomList)
+                                                               Placeholder="District Type" T="string"
+                                                               @bind-Value="item.Item.Type">
+                                                        @foreach (var khDistrictType in _khDistrictTypeList)
                                                         {
-                                                            <MudSelectItem T="string" Value="@uom.Key">@uom.Value</MudSelectItem>
+                                                            <MudSelectItem T="string" Value="@khDistrictType.Key">@khDistrictType.Value</MudSelectItem>
                                                         }
                                                     </MudSelect>
                                                 </EditTemplate>
-                                            </TemplateColumn>
+                                            </PropertyColumn>
+                                            <PropertyColumn Title="Postal Code" Property="x => x.PostalCode" Sortable="false"
+                                                            HeaderStyle="white-space:nowrap; width: 100px" CellStyle="white-space:nowrap"
+                                                            Context="item">
+                                                <EditTemplate>
+                                                    <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                                                  Class="proui-mudform-input proui-mudform-lang-kh"
+                                                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                                  Placeholder="1234"
+                                                                  @bind-Value=item.Item.PostalCode OnlyValidateIfDirty="true" MaxLength="4" />
+                                                </EditTemplate>
+                                            </PropertyColumn>
                                             <TemplateColumn Title="Action" Hidden=@IsViewMode Sortable="false" StickyRight="true"
                                                             HeaderStyle="white-space:nowrap"
                                                             CellStyle="padding-inline-end:4px; padding-inline-start:4px; padding-top: 2px !important; padding-bottom: 2px !important"
@@ -313,26 +293,26 @@
                                                     <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="0">
                                                         <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
                                                                        Icon="fa-duotone fa-light fa-circle-chevron-up"
-                                                                       OnClick="@(() => MoveItemUp(item.Item))" />
+                                                                       OnClick="@(() => MoveKhDistrictUp(item.Item))" />
                                                         <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
                                                                        Icon="fa-duotone fa-light fa-circle-chevron-down"
-                                                                       OnClick="@(() => MoveItemDown(item.Item))" />
+                                                                       OnClick="@(() => MoveKhDistrictDown(item.Item))" />
                                                         <MudIconButton Size="@Size.Medium" Color="Color.Error" Class="proui-mudiconbutton"
                                                                        Icon="fa-duotone fa-light fa-trash-xmark"
-                                                                       OnClick="@(() => RemoveItem(item.Item))" />
+                                                                       OnClick="@(() => RemoveKhDistrict(item.Item))" />
                                                     </MudStack>
                                                 </CellTemplate>
                                                 <EditTemplate>
                                                     <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="0">
                                                         <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
                                                                        Icon="fa-duotone fa-light fa-circle-chevron-up"
-                                                                       OnClick="@(() => MoveItemUp(item.Item))" />
+                                                                       OnClick="@(() => MoveKhDistrictUp(item.Item))" />
                                                         <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
                                                                        Icon="fa-duotone fa-light fa-circle-chevron-down"
-                                                                       OnClick="@(() => MoveItemDown(item.Item))" />
+                                                                       OnClick="@(() => MoveKhDistrictDown(item.Item))" />
                                                         <MudIconButton Size="@Size.Medium" Color="Color.Error" Class="proui-mudiconbutton"
                                                                        Icon="fa-duotone fa-light fa-trash-xmark"
-                                                                       OnClick="@(() => RemoveItem(item.Item))" />
+                                                                       OnClick="@(() => RemoveKhDistrict(item.Item))" />
                                                     </MudStack>
                                                 </EditTemplate>
                                             </TemplateColumn>
@@ -356,8 +336,15 @@
     MudDataGrid<KhDistrict> _khDistrictGrid = new();
     KhDistrict? _tmpKhDistrict;
 
-    bool _canEditKhDistrict = false;
+    bool _canEditKhDistrict = true;
     bool _isEditingKhDistrict = false;
+
+    MudTextField<string> _mtfObjName = new();
+    KhDistrict? _selKhDistrict;
+
+    List<DropdownSelectItem> _khDistrictTypeList = KhDistrictTypes.GetForDropdown();
+
+    int _selKhDistrictRowNo = -1;
     #endregion
 
     #region PAGE LIFECYCLE FUNCTIONS
@@ -422,12 +409,98 @@
     #region UI FUNCTIONS
 
     #region KH Province DataGrid
+    protected string SelectedRowClassFunc(KhDistrict element, int rowNumber)
+    {
+        if (_selKhDistrictRowNo == rowNumber)
+        {
+            _selKhDistrictRowNo = -1;
+            return string.Empty;
+        }
+        else if (_selKhDistrict != null && _selKhDistrict.Equals(element))
+        {
+            _selKhDistrictRowNo = rowNumber;
+            return "proui-row-selected";
+        }
+        else
+        {
+            return string.Empty;
+        }
+    }
+
     void AddKhDistrict()
     {
         _tmpKhDistrict = new();
 
         CurrentObject!.Districts.Add(_tmpKhDistrict);
     }
+
+    async Task OnKhDistrictEditValueChanged(bool value)
+    {
+        _isEditingKhDistrict = value;
+        if (!value)
+        {
+            CurrentObject!.Districts.RemoveAll(x => string.IsNullOrEmpty(x.ObjectName) && string.IsNullOrEmpty(x.ObjectCode));
+        }
+    }
+
+    void RemoveKhDistrict(KhDistrict khDistrict)
+    {
+        CurrentObject!.Districts.Remove(khDistrict);
+    }
+
+    void MoveKhDistrictUp(KhDistrict khDistrict)
+    {
+        // if (CurrentObject!.Districts.Count > 1 && khDistrict.OrderNo!.Value > 1)
+        // {
+        //     KhDistrict? a = CurrentObject!.Districts.FirstOrDefault(x => x.IsDeleted == false && x.OrderNo is not null && x.OrderNo == khDistrict.OrderNo && x != khDistrict);
+
+        //     if (a != null)
+        //         a!.OrderNo++;
+        // }
+
+        CurrentObject!.Districts = CurrentObject!.Districts.OrderBy(x => x.ObjectName).ToList();
+    }
+
+    void MoveKhDistrictDown(KhDistrict khDistrict)
+    {
+        // if (CurrentObject!.Districts.Count > 1 && CurrentObject!.Districts.Count != khDistrict.OrderNo!.Value)
+        // {
+        //     khDistrict.OrderNo++;
+
+        //     KhDistrict? a = CurrentObject!.Districts.FirstOrDefault(x => x.IsDeleted == false && x.OrderNo is not null && x.OrderNo == khDistrict.OrderNo && x != khDistrict);
+
+        //     if (a != null)
+        //         a!.OrderNo--;
+        // }
+
+        CurrentObject!.Districts = CurrentObject!.Districts.OrderBy(x => x.ObjectName).ToList();
+    }
+
+    void StartedEditingKhDistrict(KhDistrict item)
+    {
+
+    }
+
+    void CanceledEditingKhDistrict(KhDistrict item)
+    {
+        if (_tmpKhDistrict != null)
+        {
+            CurrentObject!.Districts.Remove(item);
+            _tmpKhDistrict = null;
+        }
+    }
+
+    Task<DataGridEditFormAction> CommittedItemChanges(KhDistrict item)
+    {
+        _tmpKhDistrict = null;
+
+        return Task.FromResult(DataGridEditFormAction.Close);
+    }
+
+    private Func<KhDistrict, bool> GridQuickFilterKhDistrict => x =>
+    {
+        return !x.IsDeleted;
+    };
     #endregion
     #endregion
 
@@ -456,10 +529,7 @@
 
         if (CurrentObject!.Id == 0)   //CREATE
         {
-            CurrentObject!.CreatedUser = AuditTrailUser;
-            CurrentObject!.ModifiedUser = AuditTrailUser;
-            CurrentObject!.CreatedDateTime = timestamp;
-            CurrentObject!.ModifiedDateTime = timestamp;
+            CurrentObject.SetBothCreateAndModifyAuditTrail(AuditTrailUser, timestamp);
 
             int objId = await Uow.KhProvinces.InsertAsync(CurrentObject!);
 
@@ -472,10 +542,29 @@
         }
         else    // UPDATE
         {
-            CurrentObject!.ModifiedUser = AuditTrailUser;
-            CurrentObject!.ModifiedDateTime = timestamp;
+            CurrentObject!.SetLastModifiedAuditTail(AuditTrailUser, timestamp);
 
-            return await Uow.KhProvinces.UpdateAsync(CurrentObject!);
+            bool isUpdated = await Uow.KhProvinces.UpdateAsync(CurrentObject!);
+
+            if (isUpdated)
+            {
+                foreach (KhDistrict khDistrict in CurrentObject.Districts)
+                {
+                    if (khDistrict.Id == 0 && !khDistrict.IsDeleted)
+                    {
+                        khDistrict.KhProvinceId = CurrentObject.Id;
+                        khDistrict.SetBothCreateAndModifyAuditTrail(AuditTrailUser, timestamp);
+                        int khDistrictId = await Uow.KhDistricts.InsertAsync(khDistrict);
+                    }
+                    else if (khDistrict.Id > 0)
+                    {
+                        khDistrict.SetLastModifiedAuditTail(AuditTrailUser, timestamp);
+                        int khDistrictId = await Uow.KhDistricts.InsertAsync(khDistrict);
+                    }
+                }
+            }
+
+            return isUpdated;
         }
     }
     #endregion

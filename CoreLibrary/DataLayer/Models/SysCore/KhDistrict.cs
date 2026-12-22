@@ -55,10 +55,10 @@ public class KhDistrict : AuditObject
     public KhProvince? Province { get; set; }
 
 	[Computed, Write(false)]
-	public List<KhCommune> Communes { get; }
+	public List<KhCommune> Communes { get; set; }
 
 	[Computed, Write(false)]
-	public List<KhVillage> Villages { get; }
+	public List<KhVillage> Villages { get; set; }
 	#endregion
 
 	#region *** DYNAMIC PROPERTIES ***

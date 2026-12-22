@@ -178,5 +178,6 @@ public class Person : AuditObject
     {
         Contacts = [];
         ContactPhones = [];
-    }
+        InfoDocs = [];
+	}
 }

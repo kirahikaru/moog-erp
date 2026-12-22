@@ -74,4 +74,24 @@ public class AuditObject
     {
         IsDeleted = false;
     }
+
+	public void SetCreateAuditTail(string user, DateTime timestamp)
+	{
+		CreatedUser = user;
+		CreatedDateTime = timestamp;
+	}
+
+	public void SetLastModifiedAuditTail(string user, DateTime timestamp)
+	{
+		ModifiedUser = user;
+		ModifiedDateTime = timestamp;
+	}
+
+	public void SetBothCreateAndModifyAuditTrail(string user, DateTime timestamp)
+	{
+		CreatedUser = user;
+		ModifiedDateTime = timestamp;
+		ModifiedUser = user;
+		ModifiedDateTime = timestamp;
+	}
 }

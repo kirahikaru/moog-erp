@@ -40,10 +40,22 @@ public class KhVillage : AuditObject
     public string? Remark { get; set; }
 
     public int? KhCommuneId { get; set; }
-    #endregion
+	public string? KhCommuneCode { get; set; }
+	public string? KhCommuneNameEn { get; set; }
+	public string? KhCommuneNameKh { get; set; }
+	public int? KhDistrictId { get; set; }
+	public string? KhDistrictCode { get; set; }
+	public string? KhDistrictNameEn { get; set; }
+	public string? KhDistrictNameKh { get; set; }
 
-    #region *** LINKED OBJECTS ***
-    [Computed, Write(false), ReadOnly(true)]
+	public int? KhProvicneId { get; set; }
+	public string? KhProvincetCode { get; set; }
+	public string? KhProvincetNameEn { get; set; }
+	public string? KhProvincetNameKh { get; set; }
+	#endregion
+
+	#region *** LINKED OBJECTS ***
+	[Computed, Write(false), ReadOnly(true)]
     public KhCommune? Commune { get; set; }
 	#endregion
 

@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Dapper.Contrib.Extensions;
 using DataLayer.Models.HRM;
 
-namespace DataLayer.Repos.SysCore;
+namespace DataLayer.Repos.HRM;
 
 public interface IEmployeeRepos : IBaseRepos<Employee>
 {

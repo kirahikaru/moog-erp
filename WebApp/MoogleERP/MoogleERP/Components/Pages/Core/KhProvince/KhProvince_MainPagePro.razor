@@ -48,15 +48,27 @@
 					 T="KhProvince">
 			<Columns>
 				<PropertyColumn Title="Name" Property="x => x.ObjectName" StickyLeft="true"
-								CellStyle="font-weight:600; color:var(--ssv-pharma-blue)" />
+								CellStyle="white-space:nowrap; font-weight:600; color:var(--ssv-pharma-blue)" />
 				<PropertyColumn Title="Name (kh)" Property="x => x.NameKh"
-								CellClass="hanuman-regular" />
+								CellClass="proui-font-kh" CellStyle="white-space:nowrap" />
 				<PropertyColumn Title="Code 2" Property="x => x.Code2"
 								CellClass="proui-font-mono" />
 				<PropertyColumn Title="Code 3" Property="x => x.Code3"
 								CellClass="proui-font-mono" />
 				<PropertyColumn Title="Postal Code" Property="x => x.PostalCode"
 								CellClass="proui-font-mono" />
+				<PropertyColumn Title="# Khan" Property="x => x.KhanCount"
+								CellStyle="text-align:right" />
+                <PropertyColumn Title="# Commune" Property="x => x.CommuneCount"
+                                CellStyle="text-align:right" />
+                <PropertyColumn Title="# Krong" Property="x => x.KrongCount"
+                                CellStyle="text-align:right" />
+				<PropertyColumn Title="# Sangkat" Property="x => x.SangkatCount"
+								CellStyle="text-align:right" />
+				<PropertyColumn Title="# Srok" Property="x => x.SrokCount"
+								CellStyle="text-align:right" />
+				<PropertyColumn Title="# Village" Property="x => x.VillageCount"
+								CellStyle="text-align:right" />
 				<TemplateColumn Title="Action" Editable="false" Filterable="false" Resizable="true" Sortable="false" StickyRight="true"
 								HeaderStyle="width:300px; max-width:120px" CellStyle="padding: 0px 10px !important;">
 					<CellTemplate>

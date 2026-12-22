@@ -111,7 +111,7 @@ public static class CambodiaCtyStructTypes
     }
 }
 
-public static class CambodiaCommuneTypes
+public static class KhCommuneTypes
 {
     public const string SANGKAT = "S";
     public const string COMMUNE = "C";

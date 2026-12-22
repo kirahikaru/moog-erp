@@ -49,6 +49,13 @@ public class KhCommune : AuditObject
     public string? Remark { get; set; }
 
     public int? KhDistrictId { get; set; }
+	public string? KhDistrictCode { get; set; }
+	public string? KhDistrictNameEn { get; set; }
+	public string? KhDistrictNameKh { get; set; }
+	public int? KhProvinceId { get; set; }
+	public string? KhProvinceCode { get; set; }
+	public string? KhProvinceNameEn { get; set; }
+	public string? KhProvinceNameKh { get; set; }
 	#endregion
 
 	#region *** LINKED OBJECTS ***
@@ -73,7 +80,7 @@ public class KhCommune : AuditObject
     public string ProvinceNameKhText => District != null && District.Province != null ? District.Province.NameKh.NonNullValue("-") : "-";
 
 	[Computed, Write(false), ReadOnly(true)]
-	public string TypeText => CambodiaCommuneTypes.GetDisplayText(Type);
+	public string TypeText => KhCommuneTypes.GetDisplayText(Type);
 	#endregion
 
 	public KhCommune() : base()

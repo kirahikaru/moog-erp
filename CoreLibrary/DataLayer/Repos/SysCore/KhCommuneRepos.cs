@@ -8,6 +8,10 @@ public interface IKhCommuneRepos : IBaseRepos<KhCommune>
 
 	Task<KhCommune?> GetGivenVillageAsync(int khVillageId);
 
+    Task<List<KhCommune>> GetByDistrictAsync(int khDistrictId);
+
+	Task<List<KhCommune>> GetByDistrictAsync(string khDistrictCode);
+
 	Task<List<DropDownListItem>> GetForDropdownSelect1Async(int? khDistrictId, string? searchText = null);
 	Task<List<DropDownListItem>> GetForDropdownSelectFullTextAsync(int? khDistrictId, string? searchText = null);
 
@@ -61,6 +65,38 @@ public class KhCommuneRepos(IDbContext dbContext) : BaseRepos<KhCommune>(dbConte
             return dataList[0];
         else
             return null;
+	}
+
+	public async Task<List<KhCommune>> GetByDistrictAsync(int khDistrictId)
+    {
+		SqlBuilder sbSql = new();
+		DynamicParameters param = new();
+		sbSql.Where("t.IsDeleted=0");
+		sbSql.Where("t.KhDistrictId=@KhDistrictId");
+
+		param.Add("@KhDistrictId", khDistrictId);
+
+		using var cn = DbContext.DbCxn;
+
+		string sql = sbSql.AddTemplate($"SELECT * FROM {DbObject.MsSqlTable} t /**where**/").RawSql;
+
+        return (await cn.QueryAsync<KhCommune>(sql, param)).AsList();
+	}
+
+	public async Task<List<KhCommune>> GetByDistrictAsync(string khDistrictCode)
+    {
+		SqlBuilder sbSql = new();
+		DynamicParameters param = new();
+		sbSql.Where("t.IsDeleted=0");
+		sbSql.Where("t.KhDistrictCode=@KhDistrictCode");
+
+		param.Add("@KhDistrictCode", khDistrictCode);
+
+		using var cn = DbContext.DbCxn;
+
+		string sql = sbSql.AddTemplate($"SELECT * FROM {DbObject.MsSqlTable} t /**where**/").RawSql;
+
+		return (await cn.QueryAsync<KhCommune>(sql, param)).AsList();
 	}
 
 	public async Task<KhCommune?> GetGivenVillageAsync(int khVillageId)

@@ -186,7 +186,7 @@
                                                      Step="1" Format="#,##0"
                                                      Label="Max" T="int?"
                                                      @bind-Value="CurrentObject!.MaxPlayDuration" For="@(() => CurrentObject!.MaxPlayDuration)" />
-                                    <MudSelect ReadOnly=@IsViewMode Clearable="true" ShrinkLabel="true" Class="moog-mud-form-field bordered moog-ui-select" PopoverClass="moog-ui-select-popover"
+                                    <MudSelect Clearable="true" FullWidth="true" ShrinkLabel="true" Class="moog-mud-form-field bordered moog-ui-select" PopoverClass="moog-ui-select-popover"
                                                Label="Unit" T="string"
                                                @bind-Value="CurrentObject!.PlayDurationUnitCode">
                                         @foreach (var uom in _uomTimeList)
