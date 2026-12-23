@@ -9,7 +9,7 @@
         <MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
                 <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
-                    <MudIcon Icon="fa-duotone fa-list-dropdown" Color="Color.Primary" Size="Size.Large"></MudIcon>
+                    <MudIcon Icon="fa-duotone fa-map-marked-alt" Color="Color.Primary" Size="Size.Large"></MudIcon>
                     <MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
                     @if (CRUCMode == CRUDCModes.READ)
                     {
@@ -169,14 +169,14 @@
                                               Label="Reference" Placeholder="Reference..."
                                               @bind-Value="CurrentObject!.ReferenceText" For="@(() => CurrentObject!.ReferenceText)" />
                             </MudItem>
-                            <MudItem xs="6">
+                            <MudItem xs="6" Style="padding-bottom:2px">
                                 <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
                                               Class="proui-mudform-input"
                                               ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
                                               Label="Note" Placeholder="Note..."
                                               @bind-Value="CurrentObject!.Note" For="@(() => CurrentObject!.Note)" />
                             </MudItem>
-                            <MudItem xs="6">
+                            <MudItem xs="6" Style="padding-bottom:2px">
                                 <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
                                               Class="proui-mudform-input"
                                               ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
@@ -218,10 +218,10 @@
                                                    OnClick="AddKhDistrict" Disabled=@(!_canEditKhDistrict || !_isEditingKhDistrict)>
                                             Add District
                                         </MudButton>
-                                        <MudSwitchM3 ReadOnly=@IsViewMode Class="proui-mudswitchm3 ml-2" Color="Color.Default"
+                                        <MudSwitchM3 ReadOnly=@IsViewMode Class="proui-mudswitchm3 ml-2" Color=@(_isEditingKhDistrict ? Color.Success : Color.Default)
                                                      ThumbIcon="material-symbols-rounded/check" ThumbOffIcon="material-symbols-rounded/close" Size="Size.Small"
                                                      Label=@(_isEditingKhDistrict ? "Edit ON" : "Edit OFF")
-                                                     Value="_isEditingKhDistrict" ValueChanged="OnKhDistrictEditValueChanged" Style=@(_isEditingKhDistrict ? "color:#00C853; font-weight:600" : "color:#B0BEC5")
+                                                     Value="_isEditingKhDistrict" ValueChanged="OnKhDistrictEditValueChanged" Style=@(_isEditingKhDistrict ? "color:#007A55; font-weight:600" : "color:#B0BEC5")
                                                      Disabled=!_canEditKhDistrict T="bool" />
                                     </MudStack>
                                     <MudDataGrid Bordered="false" Dense="true" FixedHeader="true" Hover="true" Loading=false MultiSelection="false" Square="true" Striped="false"

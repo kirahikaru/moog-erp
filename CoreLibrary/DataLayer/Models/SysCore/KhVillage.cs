@@ -48,10 +48,10 @@ public class KhVillage : AuditObject
 	public string? KhDistrictNameEn { get; set; }
 	public string? KhDistrictNameKh { get; set; }
 
-	public int? KhProvicneId { get; set; }
-	public string? KhProvincetCode { get; set; }
-	public string? KhProvincetNameEn { get; set; }
-	public string? KhProvincetNameKh { get; set; }
+	public int? KhProvinceId { get; set; }
+	public string? KhProvinceCode { get; set; }
+	public string? KhProvinceNameEn { get; set; }
+	public string? KhProvinceNameKh { get; set; }
 	#endregion
 
 	#region *** LINKED OBJECTS ***

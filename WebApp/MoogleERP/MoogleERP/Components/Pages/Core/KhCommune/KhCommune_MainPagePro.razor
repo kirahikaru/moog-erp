@@ -1,13 +1,13 @@
-@page "/pro/core/kh-district"
+@page "/pro/core/kh-commune"
 
-@inherits MainPageBase<KhDistrict>
+@inherits MainPageBase<KhCommune>
 <PageTitle>@HeaderTitle</PageTitle>
 <MudPaper Class="py-6" Elevation="0" Height="100%" Width="80%" Square="true" Style="background-color:transparent; min-height:0; display:flex; flex-direction:column">
 	<MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
 		<MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
 			<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
-				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
-					<MudIcon Icon="fa-duotone fa-list-dropdown" Color="Color.Primary" Size="Size.Large"></MudIcon>
+				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="2">
+					<MudIcon Icon="fa-duotone fa-map-marked-alt" Color="Color.Primary" Size="Size.Large"></MudIcon>
 					<MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
 				</MudStack>
 				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="2" aria-label="action button group">
@@ -43,30 +43,30 @@
 					 HeaderClass="proui-muddatagrid-hdr proui-main-pg"
 					 RowClass="proui-muddatagrid-row"
 					 SelectOnRowClick="true" RowClassFunc="SelectedRowClassFunc"
-					 @bind-SelectedItem=SelectedObject
+					 @bind-SelectedItem=SelectedObject 
 					 @ref="MainDataGrid" ServerData="ServerDataFunc"
-					 T="KhDistrict">
+					 T="KhCommune">
 			<Columns>
-				<PropertyColumn Title="Name" Property="x => x.ObjectName" StickyLeft="true"
+				<PropertyColumn Title="Name" Property="x => x.ObjectName" StickyLeft="true" 
 								CellStyle="white-space:nowrap; font-weight:600; color:var(--ssv-pharma-blue)" />
 				<PropertyColumn Title="Name (kh)" Property="x => x.NameKh"
 								CellClass="proui-font-kh" CellStyle="white-space:nowrap" />
 				<PropertyColumn Title="Type" Property="x => x.TypeText"
 								CellClass="white-space:nowrap" />
-				<PropertyColumn Title="Province" Property="x => x.ProvinceNameEn"
+				<PropertyColumn Title="Province" Property="x => x.KhProvinceNameEn"
 								CellClass="white-space:nowrap" />
-				<PropertyColumn Title="Province" Property="x => x.ProvinceNameKh"
+				<PropertyColumn Title="Province" Property="x => x.KhProvinceNameKh"
+								CellClass="proui-font-kh" CellStyle="white-space:nowrap" />
+				<PropertyColumn Title="District" Property="x => x.KhDistrictNameEn"
+								CellClass="white-space:nowrap" />
+				<PropertyColumn Title="District" Property="x => x.KhDistrictNameKh"
 								CellClass="proui-font-kh" CellStyle="white-space:nowrap" />
 				<PropertyColumn Title="Postal Code" Property="x => x.PostalCode"
 								CellClass="proui-font-mono" />
-				<PropertyColumn Title="# Commune" Property="x => x.CommuneCount"
-								CellStyle="text-align:right" />
-				<PropertyColumn Title="# Sangkat" Property="x => x.SangkatCount"
-								CellStyle="text-align:right" />
-				<PropertyColumn Title="# Village" Property="x => x.VillageCount"
-								CellStyle="text-align:right" />
+				<PropertyColumn Title="# Village" Property="x => x.VillageCount" Filterable="false" ShowFilterIcon="false" 
+								HeaderStyle="white-space:nowrap; width:80px" CellStyle="text-align:right" />
 				<TemplateColumn Title="Action" Editable="false" Filterable="false" Resizable="true" Sortable="false" StickyRight="true"
-								HeaderStyle="width:300px; max-width:120px" CellStyle="padding: 0px 10px !important;">
+								HeaderStyle="white-space:nowrap; width:80px" CellStyle="padding: 0px 10px !important;">
 					<CellTemplate>
 						<MudStack Row="true" Spacing="0">
 							<MudIconButton Class="proui-mudiconbutton" Size="Size.Small" Color="Color.Primary" DropShadow="false"
@@ -86,7 +86,7 @@
 				</TemplateColumn>
 			</Columns>
 			<PagerContent>
-				<MudDataGridPager T="KhDistrict" Class="proui-muddatagrid-pager" PageSizeOptions="new[] { 10, 20, 30, 50, 80, 100 }" />
+				<MudDataGridPager T="KhCommune" Class="proui-muddatagrid-pager" PageSizeOptions="new[] { 10, 20, 30, 50, 80, 100 }" />
 			</PagerContent>
 		</MudDataGrid>
 	</MudPaper>
@@ -100,8 +100,8 @@
 	#region PAGE LIFECYCLE FUNCTIONS
 	public override Task SetParametersAsync(ParameterView parameters)
 	{
-		UrlPrefix = "/pro/core/kh-district";
-		SearchParamName = "khDistrictSearchParam";
+		UrlPrefix = "/pro/core/kh-commune";
+		SearchParamName = "khCommuneSearchParam";
 		return base.SetParametersAsync(parameters);
 	}
 
@@ -115,9 +115,9 @@
 	#endregion
 
 	#region UI BASE FUNCTIONS
-	protected override async Task<GridData<KhDistrict>> ServerDataFunc(GridState<KhDistrict> gridState, CancellationToken token)
+	protected override async Task<GridData<KhCommune>> ServerDataFunc(GridState<KhCommune> gridState, CancellationToken token)
 	{
-		if (IsSearching) return new GridData<KhDistrict>
+		if (IsSearching) return new GridData<KhCommune>
 		{
 			Items = [],
 			TotalItems = 0
@@ -144,7 +144,7 @@
 			}
 			else
 			{
-				var result = await Uow.KhDistricts.SearchNewAsync(PageSize, MainDataGrid.CurrentPage + 1, SearchText);
+				var result = await Uow.KhCommunes.SearchNewAsync(PageSize, MainDataGrid.CurrentPage + 1, SearchText);
 				MainDataList = result.Value;
 				totalItemCount = result.Key;
 			}
@@ -156,7 +156,7 @@
 			//	.Take(gridState.Count)
 			//	.ToList();
 
-			return new GridData<KhDistrict>
+			return new GridData<KhCommune>
 			{
 				Items = MainDataList,
 				TotalItems = totalItemCount
@@ -166,7 +166,7 @@
 		{
 			await JsRuntime.InvokeVoidAsync("console.error", ex.GetFullMessage());
 
-			return new GridData<KhDistrict>
+			return new GridData<KhCommune>
 			{
 				Items = [],
 				TotalItems = 0

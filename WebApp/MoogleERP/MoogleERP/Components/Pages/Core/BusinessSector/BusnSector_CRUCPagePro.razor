@@ -8,7 +8,7 @@
     <MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
         <MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="2">
                     <MudIcon Icon="fa-duotone fa-file-chart-pie" Color="Color.Primary" Size="Size.Large"></MudIcon>
                     <MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
                     @if (CRUCMode == CRUDCModes.READ)
@@ -87,7 +87,7 @@
                                 <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
                                               Class="proui-mudform-input proui-mudform-mono"
                                               ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                              Label="ID" Placeholder="A-Z, 0-9, -_" Mask="objIdMask"
+                                              Label="ID" Placeholder="A-Z, 0-9, -_"
                                               @bind-Value="CurrentObject!.ObjectCode" For="@(() => CurrentObject!.ObjectCode)" />
                             </MudItem>
                             @if (CurrentObject!.Id > 0)

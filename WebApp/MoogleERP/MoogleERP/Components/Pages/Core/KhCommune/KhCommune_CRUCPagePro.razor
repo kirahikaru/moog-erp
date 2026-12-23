@@ -1,0 +1,505 @@
+@page "/pro/core/kh-commune/{CRUCMode}"
+@page "/pro/core/kh-commune/{CRUCMode}/{id:int}"
+
+@inherits CRUCPageBase<KhCommune>
+
+<PageTitle>@HeaderTitle</PageTitle>
+<MudPaper Class="py-6" Elevation="0" Height="100%" Width="90%" Square="true" Style="background-color:transparent; min-height:0; display:flex; flex-direction:column">
+    <MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
+        <MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="2">
+                    <MudIcon Icon="fa-duotone fa-map-marked-alt" Color="Color.Primary" Size="Size.Medium"></MudIcon>
+                    <MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
+                    @if (CRUCMode == CRUDCModes.READ)
+                    {
+                        <MudChip Class="proui-mudchip-status" Size="Size.Small" Color="Color.Primary" Variant="Variant.Text" T="string" Style="margin-top:-8px">VIEW</MudChip>
+                    }
+                    else if (CRUCMode == CRUDCModes.UPDATE)
+                    {
+                        <MudChip Class="proui-mudchip-status" Color="Color.Primary" Size="Size.Small" Variant="Variant.Text" T="string" Style="margin-top:-8px">UPDATE</MudChip>
+                    }
+                    else if (CRUCMode == CRUDCModes.CREATE)
+                    {
+                        <MudChip Class="proui-mudchip-status" Color="Color.Info" Size="Size.Small" Variant="Variant.Text" T="string" Style="margin-top:-8px">NEW</MudChip>
+                    }
+                    else if (CRUCMode == CRUDCModes.CLONE)
+                    {
+                        <MudChip Class="proui-mudchip-status" Color="Color.Info" Size="Size.Small" Variant="Variant.Text" T="string" Style="margin-top:-8px">NEW (Clone)</MudChip>
+                    }
+                </MudStack>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="2" aria-label="action button group">
+                    @if (IsViewMode)
+                    {
+                        <MudButton Variant="Variant.Filled" Size="Size.Medium" Color="Color.Default" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="Cancel" StartIcon="fa-light fa-xmark">
+                            Close
+                        </MudButton>
+                    }
+                    else
+                    {
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Medium" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="@(() => Save(false))" StartIcon="fa-light fa-floppy-disk-circle-arrow-right">
+                            Save
+                        </MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Primary" Size="Size.Medium" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="@(() => Save(true))" StartIcon="fa-light fa-floppy-disk">
+                            Save & Close
+                        </MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Default" Size="Size.Medium" DropShadow="false" Class="proui-mudbutton"
+                                   Disabled=@IsSaving OnClick="Cancel" StartIcon="fa-light fa-circle-xmark">
+                            Cancel
+                        </MudButton>
+                    }
+                </MudStack>
+            </MudStack>
+            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-1" Style="border-color:var(--tw-gray-400)" />
+            <MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%" aria-label="Sub-header description">
+                <MudText Typo="Typo.body1" Color="Color.Dark">
+                    Define a province, its codes and reference notes, and see how many districts, communes and villages it holds.
+                </MudText>
+            </MudStack>
+        </MudStack>
+    </MudPaper>
+    @if (CurrentObject != null && CurrentEditContext != null)
+    {
+        <EditForm EditContext="CurrentEditContext" OnValidSubmit="SaveDummy" OnInvalidSubmit="SaveDummy" style="min-height:0; height:stretch; display:flex; flex-direction:column;">
+            <DataAnnotationsValidator />
+            <MudTabs Class="proui-mudtab mt-4" ActiveTabClass="proui-mudtab-active" TabButtonsClass="proui-mudtab-btn" TabHeaderClass="proui-mudtab-hdr" TabPanelsClass="proui-mudtab-tabpanel" Ripple="false">
+                <MudTabPanel Text="Main" Class="proui-mudtabpanel" PanelClass="proui-mudtabpanel-panel" Icon="fa-duotone fa-circle-house" IconColor="Color.Primary">
+                    <MudPaper Class="proui-mudpaper proui-paper-bordered mt-5 py-6 pl-8" Elevation="0" Height="100%" Style="display:flex; flex-direction:column; position:relative; height:100%; flex:1; min-height: 0; overflow:auto">
+                        <MudGrid Spacing="5" Class="pr-8" Style="max-height:100%; min-height:0; overflow-y:auto; scrollbar-color: var(--tw-gray-300) var(--tw-gray-50); scrollbar-width: auto;">
+                            <MudItem xs="4">
+                                <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                              Class="proui-mudform-input"
+                                              ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                              Label="Name" @ref=_mtfObjName
+                                              @bind-Value="CurrentObject!.ObjectName" For="@(() => CurrentObject!.ObjectName)" />
+                            </MudItem>
+                            <MudItem xs="3">
+                                <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                              Class="proui-mudform-input proui-mudform-lang-kh"
+                                              ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                              Label="Name (Kh)" Placeholder="ឈ្មោះខ្មែរ"
+                                              @bind-Value="CurrentObject!.NameKh" For="@(() => CurrentObject!.NameKh)" />
+                            </MudItem>
+                            <MudItem xs="2">
+                                <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                              Class="proui-mudform-input proui-mudform-mono"
+                                              ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                              Label="ID"
+                                              @bind-Value="CurrentObject!.ObjectCode" For="@(() => CurrentObject!.ObjectCode)" Style="text-transform:uppercase" />
+                            </MudItem>
+                            <MudItem xs="2">
+                                <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                              Class="proui-mudform-input proui-mudform-mono"
+                                              ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                              Label="Postal Code"
+                                              @bind-Value="CurrentObject!.PostalCode" For="@(() => CurrentObject!.PostalCode)" Style="text-transform:uppercase" />
+                            </MudItem>
+                            <MudItem xs="1">
+                                <MudNumericField Clearable="false" HideSpinButtons="true" FullWidth="true" Immediate="true" ReadOnly="true" Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                    Class="proui-mudform-input"
+                                                    ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                    Label="# Village" T="int?"
+                                                    @bind-Value="CurrentObject!.VillageCount" For="(() => CurrentObject.VillageCount)"
+                                                    Step="1" Format="#,##0" />
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
+                                              Class="proui-mudform-input"
+                                              ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                              Label="Reference" Placeholder="Reference..."
+                                              @bind-Value="CurrentObject!.ReferenceText" For="@(() => CurrentObject!.ReferenceText)" />
+                            </MudItem>
+                            <MudItem xs="6">
+                                <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
+                                              Class="proui-mudform-input"
+                                              ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                              Label="Note" Placeholder="Note..."
+                                              @bind-Value="CurrentObject!.Note" For="@(() => CurrentObject!.Note)" />
+                            </MudItem>
+                            <MudItem xs="6">
+                                <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text" Lines="8"
+                                              Class="proui-mudform-input"
+                                              ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                              Label="Remark" Placeholder="Some remark here..."
+                                              @bind-Value="CurrentObject!.Remark" For="@(() => CurrentObject!.Remark)" />
+                            </MudItem>
+                        </MudGrid>
+                        <!-- MESSAGE DISPLAY AREA -->
+                        <MoogAlertMsgDisplay UIValidationMsgList="CurrentEditContext.GetValidationMessages()" WarningMsgList="WarningMsgList" InfoMsgList="InfoMsgList" ErrorMsgList="ErrorMsgList" WrappingStackStyle="padding: 26px 32px 30px 0px; max-height: 500px; overflow-y: auto" />
+                        <!-- STATUS BAR -->
+                        <MudPaper Class="proui-mudpaper-cruc-pg-status-bar" Elevation="0" Height="42px" Square="false">
+                            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1" Style="height:100%; padding: 0px 16px">
+                                @if (CurrentObject.Id > 0)
+                                {
+                                    <MudText Typo="Typo.caption" Color="Color.Default">Created by </MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@CurrentObject!.CreatedUser</MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Default"> on </MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@(CurrentObject!.CreatedDateTimeText)</MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Default">| Last modified by </MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@CurrentObject!.ModifiedUser</MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Default"> on </MudText>
+                                    <MudText Typo="Typo.caption" Color="Color.Primary" Style="font-weight:600">@(CurrentObject!.ModifiedDateTimeText)</MudText>
+                                }
+                            </MudStack>
+                        </MudPaper>
+                    </MudPaper>
+                </MudTabPanel>
+                <MudTabPanel Text="Other Info" Class="proui-mudtabpanel" PanelClass="proui-mudtabpanel-panel" Icon="fa-duotone fa-circle-info">
+                    <MudPaper Class="proui-mudpaper proui-paper-bordered mt-5 py-6 px-8" Elevation="0" Height="100%" Width="100%" Style="display:flex; flex-direction:column; overflow: hidden; position:relative">
+                        <MudGrid Spacing="3">
+                            <MudItem xs="12" >
+                                <MudText Typo="Typo.h3" Color="Color.Dark">Village(s) Under This Commune/Srok</MudText>
+                            </MudItem>
+                            <MudItem xs="12">
+                                <MudStack Spacing="2" Justify=Justify.FlexStart>
+                                    <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Justify=Justify.FlexStart>
+                                        <MudButton Variant="Variant.Text" Size="Size.Small" Color="Color.Primary" DropShadow="false" FullWidth="false" Class="proui-mudbutton"
+                                                   StartIcon="fa-solid fa-plus" IconSize="Size.Small" IconColor="Color.Primary"
+                                                   OnClick="AddKhVillage" Disabled=@(!_canEditKhVillage || !_isEditingKhVillage)>
+                                            Add Commune
+                                        </MudButton>
+                                        <MudSwitchM3 ReadOnly=@IsViewMode Class="proui-mudswitchm3 ml-2" Color=@(_isEditingKhVillage ? Color.Success : Color.Default)
+                                                     ThumbIcon="material-symbols-rounded/check" ThumbOffIcon="material-symbols-rounded/close" Size="Size.Small"
+                                                     Label=@(_isEditingKhVillage ? "Edit ON" : "Edit OFF")
+                                                     Value="_isEditingKhVillage" ValueChanged="OnKhVillageEditValueChanged" Style=@(_isEditingKhVillage ? "color:#007A55; font-weight:600" : "color:#B0BEC5")
+                                                     Disabled=!_canEditKhVillage T="bool" />
+                                    </MudStack>
+                                    <MudDataGrid Bordered="false" Dense="true" FixedHeader="true" Hover="true" Loading=false MultiSelection="false" Square="true" Striped="false"
+                                                 ColumnResizeMode="ResizeMode.Container" Elevation="0" HorizontalScrollbar="true" QuickFilter="GridQuickFilterKhVillage"
+                                                 Class="proui-muddatagrid"
+                                                 HeaderClass="proui-muddatagrid-hdr proui-main-pg"
+                                                 RowClass=@(!_isEditingKhVillage || IsViewMode ? "proui-muddatagrid-row" : "proui-muddatagrid-row-inline-editing")
+                                                 Items="@CurrentObject!.Villages" T="KhVillage" Height="100%" @ref="_khVillageGrid"
+                                                 ReadOnly=@(IsViewMode || !_canEditKhVillage || !_isEditingKhVillage) EditTrigger="DataGridEditTrigger.OnRowClick" EditMode="DataGridEditMode.Cell"
+                                                 StartedEditingItem="@StartedEditingKhVillage" CanceledEditingItem="@CanceledEditingKhVillage" CommittedItemChanges="@CommittedItemChanges"
+                                                 @bind-SelectedItem="_selKhVillage" SelectOnRowClick="true" RowClassFunc="SelectedRowClassFunc"
+                                                 Style=" min-height:100px; width:100%; height:100%">
+                                        <Columns>
+                                            <PropertyColumn Title="Name" Property="x => x.NameEn" Sortable="false"
+                                                            HeaderStyle="white-space:nowrap" CellStyle="white-space:nowrap" Context="item">
+                                                <EditTemplate>
+                                                    <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                                                  Class="proui-mudform-input"
+                                                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                                  Placeholder="Name"
+                                                                  @bind-Value=item.Item.NameEn MaxLength="255" />
+                                                </EditTemplate>
+                                            </PropertyColumn>
+                                            <PropertyColumn Title="Name (KH)" Property="x => x.NameKh" Sortable="false"
+                                                CellClass="proui-font-kh"
+                                                            HeaderStyle="white-space:nowrap" CellStyle="white-space:nowrap" 
+                                                            Context="item">
+                                                <EditTemplate>
+                                                    <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                                                  Class="proui-mudform-input proui-mudform-lang-kh"
+                                                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                                  Placeholder="ឈ្មោះខ្មែរ"
+                                                                  @bind-Value=item.Item.NameKh For="@(() => item.Item.ObjectName)" OnlyValidateIfDirty="true" MaxLength="255" />
+                                                </EditTemplate>
+                                            </PropertyColumn>
+                                            <PropertyColumn Title="Postal Code" Property="x => x.PostalCode" Sortable="false"
+                                                            HeaderStyle="white-space:nowrap; width: 100px" CellStyle="white-space:nowrap"
+                                                            Context="item">
+                                                <EditTemplate>
+                                                    <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                                                  Class="proui-mudform-input proui-mudform-lang-kh"
+                                                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                                  Placeholder="1234"
+                                                                  @bind-Value=item.Item.PostalCode OnlyValidateIfDirty="true" MaxLength="4" />
+                                                </EditTemplate>
+                                            </PropertyColumn>
+                                            <TemplateColumn Title="Action" Hidden=@IsViewMode Sortable="false" StickyRight="true"
+                                                            HeaderStyle="white-space:nowrap"
+                                                            CellStyle="padding-inline-end:4px; padding-inline-start:4px; padding-top: 2px !important; padding-bottom: 2px !important"
+                                                            Context="item">
+                                                <CellTemplate>
+                                                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="0">
+                                                        <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
+                                                                       Icon="fa-duotone fa-light fa-circle-chevron-up"
+                                                                       OnClick="@(() => MoveKhVillageUp(item.Item))" />
+                                                        <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
+                                                                       Icon="fa-duotone fa-light fa-circle-chevron-down"
+                                                                       OnClick="@(() => MoveKhVillageDown(item.Item))" />
+                                                        <MudIconButton Size="@Size.Medium" Color="Color.Error" Class="proui-mudiconbutton"
+                                                                       Icon="fa-duotone fa-light fa-trash-xmark"
+                                                                       OnClick="@(() => RemoveKhVillage(item.Item))" />
+                                                    </MudStack>
+                                                </CellTemplate>
+                                                <EditTemplate>
+                                                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="0">
+                                                        <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
+                                                                       Icon="fa-duotone fa-light fa-circle-chevron-up"
+                                                                       OnClick="@(() => MoveKhVillageUp(item.Item))" />
+                                                        <MudIconButton Size="@Size.Medium" Color="Color.Dark" Class="proui-mudiconbutton"
+                                                                       Icon="fa-duotone fa-light fa-circle-chevron-down"
+                                                                       OnClick="@(() => MoveKhVillageDown(item.Item))" />
+                                                        <MudIconButton Size="@Size.Medium" Color="Color.Error" Class="proui-mudiconbutton"
+                                                                       Icon="fa-duotone fa-light fa-trash-xmark"
+                                                                       OnClick="@(() => RemoveKhVillage(item.Item))" />
+                                                    </MudStack>
+                                                </EditTemplate>
+                                            </TemplateColumn>
+                                        </Columns>
+                                    </MudDataGrid>
+                                </MudStack>
+                            </MudItem>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+            </MudTabs>
+        </EditForm>
+    }
+</MudPaper>
+
+@code {
+
+    #region UI PARAM
+    RenderFragment _gridNoRecord = @<p>No record</p>;
+    
+    MudDataGrid<KhVillage> _khVillageGrid = new();
+    KhVillage? _tmpKhVillage;
+
+    bool _canEditKhVillage = true;
+    bool _isEditingKhVillage = false;
+
+    MudTextField<string> _mtfObjName = new();
+    KhVillage? _selKhVillage;
+
+    int _selKhVillageRowNo = -1;
+    #endregion
+
+    #region PAGE LIFECYCLE FUNCTIONS
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        UrlPrefix = "/pro/core/kh-commune";
+        return base.SetParametersAsync(parameters);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        InitCount++;
+
+        if (IsInitDone)
+            return;
+
+        switch (CRUCMode)
+        {
+            case CRUDCModes.READ:
+                {
+                    CurrentObject = await Uow.KhCommunes.GetAsync(Id);
+                    IsViewMode = true;
+                }
+                break;
+            case CRUDCModes.CREATE:
+                {
+                    CurrentObject = new();
+                }
+                break;
+            case CRUDCModes.UPDATE:
+                CurrentObject = await Uow.KhCommunes.GetAsync(Id);
+                break;
+            case CRUDCModes.CLONE:
+                {
+                    var tempObj = await Uow.KhCommunes.GetAsync(Id);
+                    CurrentObject = tempObj!.DeepClone();
+
+                    CurrentObject!.Id = 0;
+                    CurrentObject!.ObjectCode = String.Empty;
+                }
+                break;
+        }
+
+        CurrentEditContext = new EditContext(CurrentObject!);
+
+        await PopulatedUIControls();
+        IsInitDone = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // if (_mtfObjName != null && !IsViewMode)
+            //     await _mtfObjName!.FocusAsync();
+        }
+
+        await JsRuntime!.InvokeVoidAsync("console.info", $"Initialization Count: {InitCount}.");
+    }
+    #endregion
+
+    #region UI FUNCTIONS
+
+    #region KH Village DataGrid
+    protected string SelectedRowClassFunc(KhVillage element, int rowNumber)
+    {
+        if (_selKhVillageRowNo == rowNumber)
+        {
+            _selKhVillageRowNo = -1;
+            return string.Empty;
+        }
+        else if (_selKhVillage != null && _selKhVillage.Equals(element))
+        {
+            _selKhVillageRowNo = rowNumber;
+            return "proui-row-selected";
+        }
+        else
+        {
+            return string.Empty;
+        }
+    }
+
+    void AddKhVillage()
+    {
+        _tmpKhVillage = new();
+
+        CurrentObject!.Villages.Add(_tmpKhVillage);
+    }
+
+    async Task OnKhVillageEditValueChanged(bool value)
+    {
+        _isEditingKhVillage = value;
+        if (!value)
+        {
+            CurrentObject!.Villages.RemoveAll(x => string.IsNullOrEmpty(x.ObjectName) && string.IsNullOrEmpty(x.ObjectCode));
+        }
+    }
+
+    void RemoveKhVillage(KhVillage item)
+    {
+        CurrentObject!.Villages.Remove(item);
+    }
+
+    void MoveKhVillageUp(KhVillage item)
+    {
+        // if (CurrentObject!.Districts.Count > 1 && KhCommune.OrderNo!.Value > 1)
+        // {
+        //     KhCommune? a = CurrentObject!.Districts.FirstOrDefault(x => x.IsDeleted == false && x.OrderNo is not null && x.OrderNo == KhCommune.OrderNo && x != KhCommune);
+
+        //     if (a != null)
+        //         a!.OrderNo++;
+        // }
+
+        CurrentObject!.Villages = CurrentObject!.Villages.OrderBy(x => x.ObjectName).ToList();
+    }
+
+    void MoveKhVillageDown(KhVillage item)
+    {
+        // if (CurrentObject!.Villages.Count > 1 && CurrentObject!.Villages.Count != khCommune.OrderNo!.Value)
+        // {
+        //     khCommune.OrderNo++;
+
+        //     KhCommune? a = CurrentObject!.Villages.FirstOrDefault(x => x.IsDeleted == false && x.OrderNo is not null && x.OrderNo == khCommune.OrderNo && x != khCommune);
+
+        //     if (a != null)
+        //         a!.OrderNo--;
+        // }
+
+        CurrentObject!.Villages = CurrentObject!.Villages.OrderBy(x => x.ObjectName).ToList();
+    }
+
+    void StartedEditingKhVillage(KhVillage item)
+    {
+
+    }
+
+    void CanceledEditingKhVillage(KhVillage item)
+    {
+        if (_tmpKhVillage != null)
+        {
+            CurrentObject!.Villages.Remove(item);
+            _tmpKhVillage = null;
+        }
+    }
+
+    Task<DataGridEditFormAction> CommittedItemChanges(KhVillage item)
+    {
+        _tmpKhVillage = null;
+
+        return Task.FromResult(DataGridEditFormAction.Close);
+    }
+
+    private Func<KhVillage, bool> GridQuickFilterKhVillage => x =>
+    {
+        return !x.IsDeleted;
+    };
+    #endregion
+    #endregion
+
+    #region DB UPDATE FUNCTIONS
+    protected override async Task ValidatePreSave()
+    {
+        WarningMsgList.Clear();
+
+        bool isDuplicated = await Uow.KhProvinces.IsDuplicateCodeAsync(CurrentObject!.Id, CurrentObject!.ObjectCode!);
+
+        if (isDuplicated)
+        {
+            WarningMsgList.Add("ObjectCode_Duplicate", $"Record with ObjectCode='{CurrentObject.ObjectCode}' is already existed.");
+        }
+    }
+
+    protected override Task PreSaveProcessing()
+    {
+        CurrentObject!.ObjectCode = CurrentObject!.ObjectCode!.ToUpper();
+        return base.PreSaveProcessing();
+    }
+
+    protected override async Task<bool> SaveAndCommitProcessing()
+    {
+        DateTime timestamp = DateTime.Now;
+
+        if (CurrentObject!.Id == 0)   //CREATE
+        {
+            CurrentObject.SetBothCreateAndModifyAuditTrail(AuditTrailUser, timestamp);
+
+            int objId = await Uow.KhCommunes.InsertAsync(CurrentObject!);
+
+            if (objId > 0)
+            {
+                CurrentObject!.Id = objId;
+                return true;
+            }
+            else return false;
+        }
+        else    // UPDATE
+        {
+            CurrentObject!.SetLastModifiedAuditTail(AuditTrailUser, timestamp);
+
+            bool isUpdated = await Uow.KhCommunes.UpdateAsync(CurrentObject!);
+
+            if (isUpdated)
+            {
+                foreach (KhVillage khVillage in CurrentObject.Villages)
+                {
+                    if (khVillage.Id == 0 && !khVillage.IsDeleted)
+                    {
+                        khVillage.KhCommuneId = CurrentObject.Id;
+                        khVillage.SetBothCreateAndModifyAuditTrail(AuditTrailUser, timestamp);
+                        int khVillageId = await Uow.KhVillages.InsertAsync(khVillage);
+                    }
+                    else if (khVillage.Id > 0)
+                    {
+                        khVillage.SetLastModifiedAuditTail(AuditTrailUser, timestamp);
+                        bool isKhVillageUpdated = await Uow.KhVillages.UpdateAsync(khVillage);
+                    }
+                }
+            }
+
+            return isUpdated;
+        }
+    }
+    #endregion
+
+    #region INTERNAL FUNCTIONS
+    async Task PopulatedUIControls()
+    {
+        if (CurrentObject is null)
+            return;
+
+        CurrentObject.Villages = await Uow.KhVillages.GetByCommuneAsync(CurrentObject.Id);
+    }
+    #endregion
+}

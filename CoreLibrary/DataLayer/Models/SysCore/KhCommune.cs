@@ -59,11 +59,11 @@ public class KhCommune : AuditObject
 	#endregion
 
 	#region *** LINKED OBJECTS ***
-	[Computed, Write(false), ReadOnly(true)]
+	[Computed, Write(false)]
 	public KhDistrict? District { get; set; }
 
-	[Computed, Write(false), ReadOnly(true)]
-	public List<KhVillage> Villages { get; }
+	[Computed, Write(false)]
+	public List<KhVillage> Villages { get; set; }
 	#endregion
 
 	#region *** DYNAMIC PROPERTIES ***

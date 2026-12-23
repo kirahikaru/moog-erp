@@ -8,7 +8,7 @@
     <MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
         <MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="2">
                     <MudIcon Icon="fa-duotone fa-building" Color="Color.Primary" Size="Size.Large"></MudIcon>
                     <MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
                     @if (CRUCMode == CRUDCModes.READ)
@@ -115,7 +115,7 @@
                                                       @bind-Value="CurrentObject!.LicenceNo" For="@(() => CurrentObject!.LicenceNo)" Style="text-transform:uppercase" />
                                     </MudItem>
                                     <MudItem xs="4">
-                                        <MudComboBox Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text" autocomplete="new-password"
+                                        @* <MudComboBox Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text" autocomplete="new-password"
                                                      Class="proui-mudcombobox" PopoverClass="proui-mudcombobox-popover" TemplateClass="proui-mudcombobox-template" HighlightClass="proui-mudcombobox-highlight"
                                                      Label="Base Country"
                                                      @bind-Value="@CurrentObject.BaseCountryCode" @bind-Text=@_selectedCountryName
@@ -126,7 +126,15 @@
                                                     <MudComboBoxItem T="string" Value="@cty.ObjectCode" Text="@cty.ObjectName">@cty.ObjectName</MudComboBoxItem>
                                                 }
                                             </ChildContent>
-                                        </MudComboBox>
+                                        </MudComboBox> *@
+                                        <MudAutocomplete Clearable="true" CoerceText="true" CoerceValue="false" Readonly="@IsViewMode" Required="false" ShrinkLabel="true"
+                                                         Class="proui-mudform-input" FullWidth="true" PopoverClass="proui-mudautocomplete-popover" InputClass="proui-mudautocomplete-input" ListClass="proui-mudautocomplete-list" ListItemClass="proui-mudautocomplete-listitem"
+                                                         ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                         AdornmentIcon="fa-solid fa-angle-down"
+                                                         DebounceInterval="300" ToStringFunc=@(e => e != null ? e.ObjectName.NonNullValue("-") : "")
+                                                         Label="Made In" T="DropDownListItem"
+                                                         Value="_selCountry" ValueChanged="OnCountryChanged"
+                                                         SearchFunc="@SearchCountry" />
                                     </MudItem>
                                     <MudItem xs="4">
                                         <MudComboBox Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text" autocomplete="new-password"
@@ -247,9 +255,9 @@
                         </MudItem>
                         <MudItem Class="pl-6" xs="3" Style="display: flex; flex-direction: column;height: 100%">
                             <MudPaper Class="proui-mudpaper proui-paper-bordered pa-5" Elevation="0" Height="100%" Style="display:flex; flex-direction:column; position:relative; height:100%; flex:1; min-height: 0; overflow:auto">
-                                <MudGrid Spacing="5" Class="pt-4">
+                                <MudGrid Spacing="3" >
                                     <MudItem xs="12">
-                                        <MudCarousel Class="mud-full-width" ShowArrows="false" ShowBullets="true" BulletsPosition="Position.End" EnableSwipeGesture="true" AutoCycle="false" TData="object" Style="min-height:540px">
+                                        <MudCarousel Class="mud-full-width" ShowArrows="false" ShowBullets="true" BulletsPosition="Position.End" EnableSwipeGesture="true" AutoCycle="false" TData="object" >
                                             <BulletTemplate Context="selected">
                                                 <div Class="mud-button-root mud-icon-button mud-icon-button-color-inherit mud-ripple mud-ripple-icon" style="padding:8px">
                                                     <span class="mud-icon-button-label">
@@ -278,7 +286,7 @@
                                             </ChildContent>
                                         </MudCarousel>
                                     </MudItem>
-                                    <MudItem Class="pt-4" xs="12">
+                                    <MudItem xs="12">
                                         <MudTooltip Text="Update Images" Arrow="true" Color="Color.Default">
                                             <MudFab StartIcon="fas fa-images" Size="Size.Small" Color="Color.Primary" DropShadow="false" OnClick="OnUpdateImageClicked" />
                                         </MudTooltip>
@@ -300,8 +308,6 @@
 @code {
 
     #region UI PARAM
-    List<DropDownListItem> _countryList = [];
-    string? _selectedCountryName;
 
     List<DropdownSelectItem> _genderList = Genders.GetForDropdown();
     List<DropdownSelectItem> _maritalStatusList = MaritalStatuses.GetForDropdown();
@@ -313,6 +319,9 @@
     string? _selectedBusnSectName;
     List<DropdownSelectItem> _industryList = [];
     string? _selectedIndustryName;
+
+    List<DropDownListItem> _countryList = [];
+    DropDownListItem? _selCountry;
     #endregion
 
     #region PAGE LIFECYCLE FUNCTIONS
@@ -432,6 +441,32 @@
             CurrentObject!.IndustryCode = null;
         }
     }
+
+    async Task<IEnumerable<DropDownListItem>> SearchCountry(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return _countryList;
+        }
+        else
+        {
+            return _countryList.Where(x => !string.IsNullOrEmpty(x.ObjectName) && x.ObjectName.ToLower().Contains(value.ToLower()));
+        }
+    }
+
+    async Task OnCountryChanged(DropDownListItem? value)
+    {
+        _selCountry = value;
+
+        if (value == null)
+        {
+            CurrentObject!.BaseCountryCode = null;
+        }
+        else
+        {
+            CurrentObject!.BaseCountryCode = value.ObjectCode;
+        }
+    }
     #endregion
 
     #region DB UPDATE FUNCTIONS
@@ -487,9 +522,17 @@
     #region INTERNAL FUNCTIONS
     async Task PopulatedUIControls()
     {
+
         _busnSectList = await Uow.BusinessSectors.GetForDropdownSelectAsync();
         _industryList = await Uow.Industries.GetForDropdownSelectAsync();
+
         _countryList = await Uow.Countries.GetForDropdownSelect1Async();
+
+        if (CurrentObject is null)
+            return;
+
+        if (!string.IsNullOrEmpty(CurrentObject!.BaseCountryCode))
+            _selCountry = _countryList.SingleOrDefault(x => x.ObjectCode == CurrentObject!.BaseCountryCode);
 
         if (CurrentObject!.MainKhAddrId.HasValue)
             CurrentObject!.MainKhAddress = await Uow.KhAddresses.GetAsync(CurrentObject!.MainKhAddrId.Value);

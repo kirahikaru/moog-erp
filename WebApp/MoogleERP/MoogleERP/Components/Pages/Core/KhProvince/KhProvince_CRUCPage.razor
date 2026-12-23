@@ -227,41 +227,7 @@
 
     #region UI PARAM
     RenderFragment _gridNoRecord = @<p>No record</p>;
-    List<DropdownSelectItem> _itemCategoryList = [];
-    List<DropDownListItem> _countryList = [];
-    List<Supplier> _supplierList = [];
-    List<DropdownSelectItem> _busnEntList = [];
-    IEnumerable<DropdownSelectItem> _medCompList = [];
-    IEnumerable<string> _brandList = [];
-    MudTextField<string>? _mtfObjName;
-    List<AttachedImage> _images = [];
-    string? _selectedCountryName;
-    string? _dimensionUnitSymbol;
-    string? _weightUnitSymbol;
-    string? _itemUnitSymbol;
-
-    List<UnitOfMeasure> _dimensionUnitList = [];
-    List<UnitOfMeasure> _weightUnitList = [];
-    List<UnitOfMeasure> _itemUnitList = [];
-    List<DropdownSelectItem> _currencyList = [];
-
-    Dictionary<string, string> _knownEcommSites = [];
-
-    MudDataGrid<ItemSpec> _itemSpecsGrid = new();
-    ItemSpec? _tempItemSpecToAdd;
-
-    MudDataGrid<ItemVariation> _itemVarsGrid = new();
-    ItemVariation? _tempItemVarToAdd;
-
-    MudDataGrid<ItemSupplier> _supplierGrid = new();
-    ItemSupplier? _tempSupplierToAdd;
-
-    bool _canEditSpecs = false;
-    bool _canEditVars = false;
-    bool _canEditSuppliers = false;
-    bool _isEditingSpec = false;
-    bool _isEditingItemVar = false;
-    bool _isEditingSupplier = false;
+    MudTextField<string> _mtfObjName = new();
     #endregion
 
     #region PAGE LIFECYCLE FUNCTIONS
@@ -307,20 +273,6 @@
 
         CurrentEditContext = new EditContext(CurrentObject!);
 
-        if (CurrentObject != null && CurrentObject.Id > 0)
-        {
-            _images = await Uow.AttachedImages.GetByLinkedObjectAsync(CurrentObject.Id, CurrentObject.GetType().Name);
-            // CurrentObject.Specs = await Uow.ItemSpecs.GetByItemAsync(CurrentObject.Id);
-            // CurrentObject.Suppliers = await Uow.ItemSuppliers.GetByItemAsync(CurrentObject.Id);
-        }
-
-        if (CurrentObject!.Id == 0)
-        {
-            _canEditSpecs = true;
-            _canEditSuppliers  = true;
-            _canEditVars = true;
-        }
-
         await PopulatedUIControls();
         IsInitDone = true;
     }
@@ -365,10 +317,7 @@
 
         if (CurrentObject!.Id == 0)   //CREATE
         {
-            CurrentObject!.CreatedUser = AuditTrailUser;
-            CurrentObject!.ModifiedUser = AuditTrailUser;
-            CurrentObject!.CreatedDateTime = timestamp;
-            CurrentObject!.ModifiedDateTime = timestamp;
+            CurrentObject!.SetBothCreateAndModifyAuditTrail(AuditTrailUser, timestamp);
 
             int objId = await Uow.KhProvinces.InsertAsync(CurrentObject!);
 
@@ -381,8 +330,7 @@
         }
         else    // UPDATE
         {
-            CurrentObject!.ModifiedUser = AuditTrailUser;
-            CurrentObject!.ModifiedDateTime = timestamp;
+            CurrentObject!.SetLastModifiedAuditTail(AuditTrailUser, timestamp);
 
             return await Uow.KhProvinces.UpdateAsync(CurrentObject!);
         }
