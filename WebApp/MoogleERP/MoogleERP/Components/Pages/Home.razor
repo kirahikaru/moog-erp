@@ -1,7 +1,32 @@
-﻿@page "/index"
+﻿@page "/"
 
 <PageTitle>Home</PageTitle>
 
-<h1>Hello, world!</h1>
+<MudPaper Class="py-6" Elevation="0" Height="100%" Width="80%" Square="true" Style="background-color:transparent; min-height:0; display:flex; flex-direction:column">
+	<MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
+		<MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
+			<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
+				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
+					<MudIcon Icon="fa-duotone fa-house" Color="Color.Primary" Size="Size.Large"></MudIcon>
+					<MudText Typo="Typo.h3" Color="Color.Primary">Home</MudText>
+				</MudStack>
+				<MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexEnd" Spacing="2" aria-label="action button group">
+					
+				</MudStack>
+			</MudStack>
+			<MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-1" Style="border-color:var(--tw-gray-400)" />
+			<MudStack Row="true" AlignItems="AlignItems.Start" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%" aria-label="Sub-header description">
+				<MudText Typo="Typo.body1" Color="Color.Dark">
+					Keep track of the shops and merchants you buy from, organized by type and hierarchy.
+				</MudText>
+			</MudStack>
+		</MudStack>
+	</MudPaper>
+	<MudPaper Class="proui-mudpaper proui-paper-bordered" Elevation="0" Height="100%" Style="overflow:hidden">
+		
+	</MudPaper>
+</MudPaper>
 
-Welcome to your new app.
+@code {
+
+}

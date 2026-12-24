@@ -63,7 +63,7 @@
     {
         string themeRoutePrefix = (themeId == "ProUI" ? "/pro" : "");
         _navMenuItems = [
-            new MoogMudNavItem { NavLabel="Home", NavRoute="/index", Match=NavLinkMatch.All, Icon="fa-duotone fa-light fa-house" },
+            new MoogMudNavItem { NavLabel="Home", NavRoute="/", Match=NavLinkMatch.All, Icon="fa-duotone fa-light fa-house" },
             new MoogMudNavItem { NavLabel="Dashboard", NavRoute="/dashboard", Match=NavLinkMatch.All, Icon="fa-duotone fa-light fa-chart-line" },
             new MoogMudNavItem { NavLabel="Inbox", NavRoute="/inbox", Match=NavLinkMatch.All, Icon="fa-duotone fa-light fa-inbox" },
             new MoogMudNavItem { NavLabel="Home Inventory", IsNavGroup=true, IsExpanded=true, ChildNavItems = [
@@ -107,7 +107,7 @@
                     new MoogMudNavItem { NavLabel="Admin & Setting", Icon="fa-duotone fa-light fa-screwdriver-wrench", IsNavGroup=true, IsExpanded=false,
                         ChildNavItems = [
                             new MoogMudNavItem { NavLabel="Healthcare Facility", NavRoute=$"{themeRoutePrefix}/hms/healthcare-facility", Icon="fa-duotone fa-light fa-hospital" },
-                            new MoogMudNavItem { NavLabel="Medical Test", NavRoute=$"{themeRoutePrefix}/hms/medical-test", Icon="fa-duotone fa-light fa-book-medical" },
+                            new MoogMudNavItem { NavLabel="Medical Test", NavRoute=$"{themeRoutePrefix}/hms/med-test", Icon="fa-duotone fa-light fa-book-medical" },
                             new MoogMudNavItem { NavLabel="Test Type", NavRoute=$"{themeRoutePrefix}/hms/test-type", Icon="fa-duotone fa-light fa-file-medical" },
                             new MoogMudNavItem { NavLabel="Illness", NavRoute=$"{themeRoutePrefix}/hms/illness", Icon="fa-duotone fa-light fa-disease" },
                             new MoogMudNavItem { NavLabel="Disease", NavRoute=$"{themeRoutePrefix}/hms/disease", Icon="fa-duotone fa-light fa-disease" }
@@ -148,7 +148,7 @@
                         ChildNavItems = [
                             new MoogMudNavItem { NavLabel="Item Cateogry", NavRoute=$"{themeRoutePrefix}/rms/item-ctg", Icon="fa-duotone fa-light fa-layer-group" },
                             new MoogMudNavItem { NavLabel="Delivery Option", NavRoute=$"{themeRoutePrefix}/rms/delivery-option", Icon="fa-duotone fa-light fa-truck-loading" },
-                            new MoogMudNavItem { NavLabel="Supplier", NavRoute=$"{themeRoutePrefix}/rms/suplier", Icon="fa-duotone fa-light fa-warehouse" },
+                            new MoogMudNavItem { NavLabel="Supplier", NavRoute=$"{themeRoutePrefix}/rms/supplier", Icon="fa-duotone fa-light fa-warehouse" },
                         ]
                     },
                 ]

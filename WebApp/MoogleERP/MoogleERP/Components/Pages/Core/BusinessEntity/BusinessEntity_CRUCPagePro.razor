@@ -67,12 +67,12 @@
             <DataAnnotationsValidator />
             <MudTabs Class="proui-mudtab mt-4" ActiveTabClass="proui-mudtab-active" TabButtonsClass="proui-mudtab-btn" TabHeaderClass="proui-mudtab-hdr" TabPanelsClass="proui-mudtab-tabpanel" Ripple="false">
                 <MudTabPanel Text="Main" Class="proui-mudtabpanel" PanelClass="proui-mudtabpanel-panel" Icon="fa-duotone fa-circle-house" IconColor="Color.Primary">
-                    <MudGrid Class="pt-4" Spacing="0" Style="max-height:100%">
+                    <MudGrid Class="pt-4" Spacing="0" Style="height:100%">
                         <MudItem xs="9" Style="display: flex; flex-direction: column; height: 100%">
                             <MudPaper Class="proui-mudpaper proui-paper-bordered py-6 pl-8" Elevation="0" Height="100%" Style="display:flex; flex-direction:column; position:relative; height:100%; flex:1; min-height: 0; overflow:auto">
-                                <MudGrid Spacing="5" Class="pr-8" Style="max-height:100%; min-height:0; overflow-y:auto; scrollbar-color: var(--tw-gray-300) var(--tw-gray-50); scrollbar-width: auto;">
+                                <MudGrid Spacing="5" Class="pr-8" Style="max-height:100%; min-height:0; overflow-y:auto; padding-bottom: 2px">
                                     <MudItem xs="5">
-                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="true"
+                                        <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
                                                       Class="proui-mudform-input"
                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
                                                       Label="Name"
@@ -95,9 +95,9 @@
                                     <MudItem xs="2">
                                         <MudDatePicker Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
                                                        Class="proui-muddatepicker" ActionsClass="proui-muddatepicker-action" ToolbarClass="proui-muddatepicker-toolbar"
-                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Medium"
                                                        AdornmentIcon="material-symbols-rounded/calendar_month" AdornmentColor=@Color.Primary
-                                                       Label="Registration Date" Placeholder="dd-mmm-yyyy" DateFormat="dd-MMM-yyyy"
+                                                       Label="Registration Date" Placeholder="dd-mm-yyyy" DateFormat="dd-MM-yyyy"
                                                        @bind-Date="CurrentObject!.RegistrationDate" For="@(() => CurrentObject!.RegistrationDate)" />
                                     </MudItem>
                                     <MudItem xs="3">
@@ -137,7 +137,7 @@
                                                          SearchFunc="@SearchCountry" />
                                     </MudItem>
                                     <MudItem xs="4">
-                                        <MudComboBox Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text" autocomplete="new-password"
+                                        @* <MudComboBox Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text" autocomplete="new-password"
                                                      Class="proui-mudcombobox" PopoverClass="proui-mudcombobox-popover" TemplateClass="proui-mudcombobox-template" HighlightClass="proui-mudcombobox-highlight"
                                                      Label="Business Sector" T="int?"
                                                      ToStringFunc="@(e => (e is null || e!.Value < 0) ? "" : _busnSectList.SingleOrDefault<DropdownSelectItem>(x => x.Id == e)?.Value)"
@@ -147,10 +147,18 @@
                                             {
                                                 <MudComboBoxItem T="int?" Value="@busnSect.Id" Text="@busnSect.Value">@busnSect.Value</MudComboBoxItem>
                                             }
-                                        </MudComboBox>
+                                        </MudComboBox> *@
+                                        <MudAutocomplete Clearable="true" CoerceText="true" CoerceValue="false" Readonly="@IsViewMode" Required="false" ShrinkLabel="true"
+                                                         Class="proui-mudform-input" FullWidth="true" PopoverClass="proui-mudautocomplete-popover" InputClass="proui-mudautocomplete-input" ListClass="proui-mudautocomplete-list" ListItemClass="proui-mudautocomplete-listitem"
+                                                         ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                         AdornmentIcon="fa-solid fa-angle-down"
+                                                         DebounceInterval="300" ToStringFunc=@(e => e != null ? e.Value : "")
+                                                         Label="Business Sector" T="DropdownSelectItem"
+                                                         Value="_selBusnSect" ValueChanged="OnBusnSectorChanged"
+                                                         SearchFunc="@SearchBusnSector" />
                                     </MudItem>
                                     <MudItem xs="4">
-                                        <MudComboBox Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text" autocomplete="new-password"
+                                        @* <MudComboBox Clearable="true" Editable="true" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text" autocomplete="new-password"
                                                      Class="proui-mudcombobox" PopoverClass="proui-mudcombobox-popover" TemplateClass="proui-mudcombobox-template" HighlightClass="proui-mudcombobox-highlight"
                                                      Label="Industry" T="int?"
                                                      ToStringFunc="@(e => (e is null || e!.Value < 0) ? "" : _industryList.SingleOrDefault<DropdownSelectItem>(x => x.Id == e)?.Value)"
@@ -160,9 +168,17 @@
                                             {
                                                 <MudComboBoxItem T="int?" Value="@i.Id" Text="@i.Value">@i.Value</MudComboBoxItem>
                                             }
-                                        </MudComboBox>
+                                        </MudComboBox> *@
+                                        <MudAutocomplete Clearable="true" CoerceText="true" CoerceValue="false" Readonly="@IsViewMode" Required="false" ShrinkLabel="true"
+                                                         Class="proui-mudform-input" FullWidth="true" PopoverClass="proui-mudautocomplete-popover" InputClass="proui-mudautocomplete-input" ListClass="proui-mudautocomplete-list" ListItemClass="proui-mudautocomplete-listitem"
+                                                         ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                                         AdornmentIcon="fa-solid fa-angle-down"
+                                                         DebounceInterval="300" ToStringFunc=@(e => e != null ? e.Value.NonNullValue("-") : "")
+                                                         Label="Industry" T="DropdownSelectItem"
+                                                         Value="_selBusnSect" ValueChanged="OnIndustryChanged"
+                                                         SearchFunc="@SearchIndustry" />
                                     </MudItem>
-                                    <MudItem xs="3">
+                                    <MudItem xs="4">
                                         <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
                                                       Class="proui-mudform-input"
                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
@@ -170,7 +186,7 @@
                                                       Label="Contact Person Name"
                                                       @bind-Value="CurrentObject!.ContactPersonName" For="@(() => CurrentObject!.ContactPersonName)" />
                                     </MudItem>
-                                    <MudItem xs="3">
+                                    <MudItem xs="6">
                                         <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode ShrinkLabel="true" Variant="Variant.Text" Required="false"
                                                       Class="proui-mudform-input"
                                                       ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
@@ -226,11 +242,8 @@
                                                       Label="Instagram"
                                                       @bind-Value="CurrentObject!.InstagramUser" For="@(() => CurrentObject!.InstagramUser)" />
                                     </MudItem>
-                                    <MudItem xs="12" Class="proui-muditem-subsect-title">
-                                        <MudText Typo="Typo.h1">Main Address</MudText>
-                                    </MudItem>
-                                    <MudItem xs="8">
-                                        <MoogKhAddress Readonly="@IsViewMode" Value="CurrentObject!.MainKhAddress" Label="Main Address" />
+                                    <MudItem xs="12">
+                                        <MoogKhAddress Disabled="IsViewMode" Readonly="IsViewMode" Value="CurrentObject!.MainKhAddress" Label="Main Address" ThemeId="@MoogThemes.ProUI" />
                                     </MudItem>
                                 </MudGrid>
                                 <!-- MESSAGE DISPLAY AREA -->
@@ -259,7 +272,7 @@
                                     <MudItem xs="12">
                                         <MudCarousel Class="mud-full-width" ShowArrows="false" ShowBullets="true" BulletsPosition="Position.End" EnableSwipeGesture="true" AutoCycle="false" TData="object" >
                                             <BulletTemplate Context="selected">
-                                                <div Class="mud-button-root mud-icon-button mud-icon-button-color-inherit mud-ripple mud-ripple-icon" style="padding:8px">
+                                                <div class="mud-button-root mud-icon-button mud-icon-button-color-inherit mud-ripple mud-ripple-icon" style="padding:8px">
                                                     <span class="mud-icon-button-label">
                                                         <MudIcon Icon="@(selected ? "fas fa-image" : "far fa-image")" Color=@(selected ? Color.Primary : Color.Default) Size="Size.Medium" />
                                                     </span>
@@ -286,10 +299,17 @@
                                             </ChildContent>
                                         </MudCarousel>
                                     </MudItem>
-                                    <MudItem xs="12">
-                                        <MudTooltip Text="Update Images" Arrow="true" Color="Color.Default">
-                                            <MudFab StartIcon="fas fa-images" Size="Size.Small" Color="Color.Primary" DropShadow="false" OnClick="OnUpdateImageClicked" />
-                                        </MudTooltip>
+                                    <MudItem xs="12" >
+                                        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="2">
+                                            <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                          Class="proui-mudform-input"
+                                                          AdornmentIcon="fa-light fa-picture-in-picture" Adornment="Adornment.Start"
+                                                          ClearIcon="fa-regular fa-xmark" IconSize="Size.Small"
+                                                          Placeholder="Thumbnail File Path"
+                                                          @bind-Value="CurrentObject!.LogoImagePath" For="@(() => CurrentObject!.LogoImagePath)" />
+                                            <MudIconButton Class="proui-mduiconbutton" Icon="fa-duotone fa-light fa-image-circle-plus" Color="Color.Primary" Size="Size.Small" Variant="Variant.Outlined"
+                                                           OnClick="OnUpdateImageClicked" />
+                                        </MudStack>
                                     </MudItem>
                                 </MudGrid>
                             </MudPaper>
@@ -305,7 +325,7 @@
     }
 </MudPaper>
 
-@code {
+    @code {
 
     #region UI PARAM
 
@@ -316,8 +336,10 @@
     List<DropdownSelectItem> _contractTypeList = EmployeeContractTypes.GetForDropdown();
     List<DropdownSelectItem> _timeTypeList = EmployeeTimeTypes.GetForDropdown();
     List<DropdownSelectItem> _busnSectList = [];
+    DropdownSelectItem? _selBusnSect;
     string? _selectedBusnSectName;
     List<DropdownSelectItem> _industryList = [];
+    DropdownSelectItem? _selIndustry;
     string? _selectedIndustryName;
 
     List<DropDownListItem> _countryList = [];
@@ -333,6 +355,10 @@
 
     protected override async Task OnInitializedAsync()
     {
+        InitCount++;
+        if (IsInitDone)
+            return;
+
         switch (CRUCMode)
         {
             case CRUDCModes.READ:
@@ -365,6 +391,7 @@
             _images = await Uow.AttachedImages.GetByLinkedObjectAsync(CurrentObject.Id, CurrentObject.GetType().Name);
 
         await PopulatedUIControls();
+        IsInitDone = true;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -388,7 +415,7 @@
             BackdropClick = false,
             CloseButton = true,
             CloseOnEscapeKey = false,
-            MaxWidth = MaxWidth.Large,
+            MaxWidth = MaxWidth.ExtraLarge,
             Position = DialogPosition.Center
         };
 
@@ -419,6 +446,34 @@
         }
     }
 
+    async Task OnBusnSectorChanged(DropdownSelectItem? busnSector)
+    {
+        _selBusnSect = busnSector;
+
+        if (busnSector != null)
+        {
+            CurrentObject!.BusinessSectorId = busnSector.Id;
+            CurrentObject!.BusinessSectorCode = busnSector.Key;
+        }
+        else
+        {
+            CurrentObject!.BusinessSectorId = null;
+            CurrentObject!.BusinessSectorCode = null;
+        }
+    }
+
+    async Task<IEnumerable<DropdownSelectItem>> SearchBusnSector(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return _busnSectList;
+        }
+        else
+        {
+            return _busnSectList.Where(x => x.Value.ToLower().Contains(value.ToLower()));
+        }
+    }
+
     void OnIndustryChanged(int? industryId)
     {
         if (industryId.HasValue)
@@ -434,6 +489,34 @@
                 CurrentObject!.IndustryId = null;
                 CurrentObject!.IndustryCode = null;
             }
+        }
+        else
+        {
+            CurrentObject!.IndustryId = null;
+            CurrentObject!.IndustryCode = null;
+        }
+    }
+
+    async Task<IEnumerable<DropdownSelectItem>> SearchIndustry(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return _industryList;
+        }
+        else
+        {
+            return _industryList.Where(x => x.Value.ToLower().Contains(value.ToLower()));
+        }
+    }
+
+    async Task OnIndustryChanged(DropdownSelectItem? industry)
+    {
+        _selIndustry = industry;
+
+        if (industry != null)
+        {
+            CurrentObject!.IndustryId = industry.Id;
+            CurrentObject!.IndustryCode = industry.Key;
         }
         else
         {

@@ -11,94 +11,177 @@
                 <MudText Typo="Typo.body1" Style="font-weight:600; color: var(--ssv-pharma-blue)">@Label</MudText>
             </MudStack>
         }
-        <MudStack Row="true" Spacing="@ControlSpacing">
-            <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
-                          Class="moog-mudform-input"
-                          ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                          Label="Unit / Floor" 
-                          @bind-Value=Value.UnitFloor For="@(() => Value.UnitFloor)" OnlyValidateIfDirty="true" MaxLength="255" />
-            <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
-                          Class="moog-mudform-input"
-                          ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                          Label="Street"
-                          @bind-Value=Value.StreetNo For="@(() => Value.StreetNo)" OnlyValidateIfDirty="true" MaxLength="255" />
-            <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
-                          Class="moog-mudform-input"
-                          ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                          Label="Landmark"
-                          @bind-Value=Value.Landmark For="@(() => Value.Landmark)" OnlyValidateIfDirty="true" MaxLength="255" />
-        </MudStack>
-        <MudStack Row="true" Spacing="@ControlSpacing">
-            @if (Readonly)
-            {
+        @if (ThemeId == MoogThemes.MoogUI)
+        {
+            <MudStack Row="true" Spacing="@ControlSpacing">
                 <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
                               Class="moog-mudform-input"
                               ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                              Label="Province"
-                              @bind-Value=Value.ProvinceName MaxLength="255" />
+                              Label="Unit / Floor"
+                              @bind-Value=Value.UnitFloor For="@(() => Value.UnitFloor)" OnlyValidateIfDirty="true" MaxLength="255" />
                 <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
                               Class="moog-mudform-input"
                               ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                              Label="District"
-                              @bind-Value=Value.DistrictName MaxLength="255" />
+                              Label="Street"
+                              @bind-Value=Value.StreetNo For="@(() => Value.StreetNo)" OnlyValidateIfDirty="true" MaxLength="255" />
                 <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
                               Class="moog-mudform-input"
                               ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                              Label="Commune"
-                              @bind-Value=Value.CommuneName MaxLength="255" />
-                <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
-                              Class="moog-mudform-input"
+                              Label="Landmark"
+                              @bind-Value=Value.Landmark For="@(() => Value.Landmark)" OnlyValidateIfDirty="true" MaxLength="255" />
+            </MudStack>
+            <MudStack Row="true" Spacing="@ControlSpacing">
+                @if (Readonly)
+                {
+                    <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                  Class="moog-mudform-input"
+                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                  Label="Province"
+                                  @bind-Value=Value.ProvinceName MaxLength="255" />
+                    <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                  Class="moog-mudform-input"
+                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                  Label="District"
+                                  @bind-Value=Value.DistrictName MaxLength="255" />
+                    <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                  Class="moog-mudform-input"
+                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                  Label="Commune"
+                                  @bind-Value=Value.CommuneName MaxLength="255" />
+                    <MudTextField Clearable="true" Immediate="false" ReadOnly=@Readonly Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                  Class="moog-mudform-input"
+                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                  Label="Village"
+                                  @bind-Value=Value.VillageName For="@(() => Value.VillageName)" OnlyValidateIfDirty="true" MaxLength="255" />
+                }
+                else
+                {
+                    <MudComboBox Clearable="true" Editable="true" FullWidth="true" Immediate="true" ReadOnly=@Readonly Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text"
+                                 Class="moog-mudcombobox" PopoverClass="moog-mudcombobox-opover" TemplateClass="moog-mudcombobox-template" HighlightClass="moog-mudcombobox-highlight" autocomplete="new-password"
+                                 Label="Province" Placeholder="Province" T="int?"
+                                 ToStringFunc="@(e => e is null || e <= 0 ? "" : _khProvinceList.SingleOrDefault<DropDownListItem>(x => x.ObjectId == e)?.ObjectName)"
+                                 Value="Value.KhProvinceId" For="@(() => Value.KhProvinceId)" ValueChanged="OnProvinceChanged">
+                        @foreach (var p in _khProvinceList)
+                        {
+                            <MudComboBoxItem T="int?" Value="@p.ObjectId" Text="@p.ObjectName">@p.ObjectName</MudComboBoxItem>
+                        }
+                    </MudComboBox>
+                    <MudComboBox Clearable="true" Editable="true" FullWidth="true" Immediate="true" ReadOnly=@Readonly Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text"
+                                 Class="moog-mudcombobox" PopoverClass="moog-mudcombobox-opover" TemplateClass="moog-mudcombobox-template" HighlightClass="moog-mudcombobox-highlight" autocomplete="new-password"
+                                 T="int?" Disabled="Value.KhProvinceId is null"
+                                 Label="District" Placeholder="District"
+                                 ToStringFunc="@(e => e is null || e <= 0 ? "" : _khDistrictList.SingleOrDefault<DropDownListItem>(x => x.ObjectId == e)?.ObjectName)"
+                                 Value="Value.KhDistrictId" For="@(() => Value.KhDistrictId)" ValueChanged="OnDistrictChanged">
+                        @foreach (var d in _khDistrictList)
+                        {
+                            <MudComboBoxItem T="int?" Value="@d.ObjectId" Text="@d.ObjectName">@d.ObjectName</MudComboBoxItem>
+                        }
+                    </MudComboBox>
+                    <MudComboBox Clearable="true" Editable="true" FullWidth="true" Immediate="true" ReadOnly=@Readonly Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text"
+                                 Class="moog-mudcombobox" PopoverClass="moog-mudcombobox-opover" TemplateClass="moog-mudcombobox-template" HighlightClass="moog-mudcombobox-highlight" autocomplete="new-password"
+                                 T="int?" Disabled="Value.KhDistrictId is null"
+                                 Label="Commune" Placeholder="Commune"
+                                 ToStringFunc="@(e => e is null || e <= 0 ? "" : _khCommuneList.SingleOrDefault<DropDownListItem>(x => x.ObjectId == e)?.ObjectName)"
+                                 Value="Value.KhCommuneId" For="@(() => Value.KhCommuneId)" ValueChanged="OnCommuneChanged">
+                        @foreach (var c in _khCommuneList)
+                        {
+                            <MudComboBoxItem T="int?" Value="@c.ObjectId" Text="@c.ObjectName">@c.ObjectName</MudComboBoxItem>
+                        }
+                    </MudComboBox>
+                    <MudComboBox Clearable="true" Editable="true" FullWidth="true" Immediate="true" ReadOnly=@Readonly Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text"
+                                 Class="moog-mudcombobox" PopoverClass="moog-mudcombobox-opover" TemplateClass="moog-mudcombobox-template" HighlightClass="moog-mudcombobox-highlight" autocomplete="new-password"
+                                 T="int?" Disabled="Value.KhCommuneId is null"
+                                 Label="Village" Placeholder="Village"
+                                 ToStringFunc="@(e => e is null || e <= 0 ? "" : _khVillageList.SingleOrDefault<DropDownListItem>(x => x.ObjectId == e)?.ObjectName)"
+                                 Value="Value.KhVillageId" For="@(() => Value.KhVillageId)" ValueChanged="OnVillageChanged">
+                        @foreach (var v in _khVillageList)
+                        {
+                            <MudComboBoxItem T="int?" Value="@v.ObjectId" Text="@v.ObjectName">@v.ObjectName</MudComboBoxItem>
+                        }
+                    </MudComboBox>
+                }
+            </MudStack>
+        }
+        else if (ThemeId == MoogThemes.ProUI)
+        {
+            <MudStack Row="true" Spacing="@ControlSpacing">
+                <MudTextField Clearable="true" Disabled="@Disabled" FullWidth="true" Immediate="false" ReadOnly=@Readonly Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                              Class="proui-mudform-input"
                               ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                              Label="Village"
-                              @bind-Value=Value.VillageName For="@(() => Value.VillageName)" OnlyValidateIfDirty="true" MaxLength="255" />
-            }
-            else
-            {
-                <MudComboBox Clearable="true" Editable="true" FullWidth="true" Immediate="true" ReadOnly=@Readonly Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text"
-                             Class="moog-mudcombobox" PopoverClass="moog-mudcombobox-opover" TemplateClass="moog-mudcombobox-template" HighlightClass="moog-mudcombobox-highlight" autocomplete="new-password"
-                             Label="Province" Placeholder="Province" T="int?"
-                             ToStringFunc="@(e => e is null || e <= 0 ? "" : _khProvinceList.SingleOrDefault<DropDownListItem>(x => x.ObjectId == e)?.ObjectName)"
-                             Value="Value.KhProvinceId" For="@(() => Value.KhProvinceId)" ValueChanged="OnProvinceChanged">
-                    @foreach (var p in _khProvinceList)
-                    {
-                        <MudComboBoxItem T="int?" Value="@p.ObjectId" Text="@p.ObjectName">@p.ObjectName</MudComboBoxItem>
-                    }
-                </MudComboBox>
-                <MudComboBox Clearable="true" Editable="true" FullWidth="true" Immediate="true" ReadOnly=@Readonly Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text"
-                             Class="moog-mudcombobox" PopoverClass="moog-mudcombobox-opover" TemplateClass="moog-mudcombobox-template" HighlightClass="moog-mudcombobox-highlight" autocomplete="new-password" 
-                             T="int?" Disabled="Value.KhProvinceId is null"
-                             Label="District" Placeholder="District"
-                             ToStringFunc="@(e => e is null || e <= 0 ? "" : _khDistrictList.SingleOrDefault<DropDownListItem>(x => x.ObjectId == e)?.ObjectName)"
-                             Value="Value.KhDistrictId" For="@(() => Value.KhDistrictId)" ValueChanged="OnDistrictChanged">
-                    @foreach (var d in _khDistrictList)
-                    {
-                        <MudComboBoxItem T="int?" Value="@d.ObjectId" Text="@d.ObjectName">@d.ObjectName</MudComboBoxItem>
-                    }
-                </MudComboBox>
-                <MudComboBox Clearable="true" Editable="true" FullWidth="true" Immediate="true" ReadOnly=@Readonly Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text"
-                             Class="moog-mudcombobox" PopoverClass="moog-mudcombobox-opover" TemplateClass="moog-mudcombobox-template" HighlightClass="moog-mudcombobox-highlight" autocomplete="new-password"
-                             T="int?" Disabled="Value.KhDistrictId is null"
-                             Label="Commune" Placeholder="Commune"
-                             ToStringFunc="@(e => e is null || e <= 0 ? "" : _khCommuneList.SingleOrDefault<DropDownListItem>(x => x.ObjectId == e)?.ObjectName)"
-                             Value="Value.KhCommuneId" For="@(() => Value.KhCommuneId)" ValueChanged="OnCommuneChanged">
-                    @foreach (var c in _khCommuneList)
-                    {
-                        <MudComboBoxItem T="int?" Value="@c.ObjectId" Text="@c.ObjectName">@c.ObjectName</MudComboBoxItem>
-                    }
-                </MudComboBox>
-                <MudComboBox Clearable="true" Editable="true" FullWidth="true" Immediate="true" ReadOnly=@Readonly Required="false" ShrinkLabel="true" SearchBox="true" Strict="true" Variant="Variant.Text"
-                             Class="moog-mudcombobox" PopoverClass="moog-mudcombobox-opover" TemplateClass="moog-mudcombobox-template" HighlightClass="moog-mudcombobox-highlight" autocomplete="new-password"
-                             T="int?" Disabled="Value.KhCommuneId is null"
-                             Label="Village" Placeholder="Village"
-                             ToStringFunc="@(e => e is null || e <= 0 ? "" : _khVillageList.SingleOrDefault<DropDownListItem>(x => x.ObjectId == e)?.ObjectName)"
-                             Value="Value.KhVillageId" For="@(() => Value.KhVillageId)" ValueChanged="OnVillageChanged">
-                    @foreach (var v in _khVillageList)
-                    {
-                        <MudComboBoxItem T="int?" Value="@v.ObjectId" Text="@v.ObjectName">@v.ObjectName</MudComboBoxItem>
-                    }
-                </MudComboBox>
-            }
-        </MudStack>
+                              Label="Unit / Floor"
+                              @bind-Value=Value.UnitFloor For="@(() => Value.UnitFloor)" OnlyValidateIfDirty="true" MaxLength="255" />
+                <MudTextField Clearable="true" Disabled="@Disabled" FullWidth="true" Immediate="false" ReadOnly=@Readonly Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                              Class="proui-mudform-input"
+                              ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                              Label="Street"
+                              @bind-Value=Value.StreetNo For="@(() => Value.StreetNo)" OnlyValidateIfDirty="true" MaxLength="255" />
+                <MudTextField Clearable="true" Disabled="@Disabled" FullWidth="true" Immediate="false" ReadOnly=@Readonly Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                              Class="proui-mudform-input"
+                              ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                              Label="Landmark"
+                              @bind-Value=Value.Landmark For="@(() => Value.Landmark)" OnlyValidateIfDirty="true" MaxLength="255" />
+            </MudStack>
+            <MudStack Row="true" Spacing="@ControlSpacing">
+                @if (Readonly)
+                {
+                    <MudTextField Clearable="true" Disabled="@Disabled" FullWidth="true" Immediate="false" ReadOnly=@Readonly Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                  Class="proui-mudform-input"
+                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                  Label="Province"
+                                  @bind-Value=Value.ProvinceName MaxLength="255" />
+                    <MudTextField Clearable="true" Disabled="@Disabled" FullWidth="true" Immediate="false" ReadOnly=@Readonly Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                  Class="proui-mudform-input"
+                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                  Label="District"
+                                  @bind-Value=Value.DistrictName MaxLength="255" />
+                    <MudTextField Clearable="true" Disabled="@Disabled" FullWidth="true" Immediate="false" ReadOnly=@Readonly Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                  Class="proui-mudform-input"
+                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                  Label="Commune"
+                                  @bind-Value=Value.CommuneName MaxLength="255" />
+                    <MudTextField Clearable="true" Disabled="@Disabled" FullWidth="true" Immediate="false" ReadOnly=@Readonly Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                  Class="proui-mudform-input"
+                                  ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                  Label="Village"
+                                  @bind-Value=Value.VillageName For="@(() => Value.VillageName)" OnlyValidateIfDirty="true" MaxLength="255" />
+                }
+                else
+                {
+                    <MudAutocomplete Clearable="true" CoerceText="true" CoerceValue="false" Disabled="Disabled" Readonly="Readonly" Required="false" ShrinkLabel="true"
+                                     Class="proui-mudform-input" FullWidth="true" PopoverClass="proui-mudautocomplete-popover" InputClass="proui-mudautocomplete-input" ListClass="proui-mudautocomplete-list" ListItemClass="proui-mudautocomplete-listitem"
+                                     ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                     AdornmentIcon="fa-solid fa-angle-down"
+                                     DebounceInterval="300" ToStringFunc=@(e => e != null ? e.ObjectName.NonNullValue("-") : "")
+                                     Label="Province" T="DropDownListItem"
+                                     Value="_selKhProvince" ValueChanged="OnKhProvinceChanged"
+                                     SearchFunc="SearchKhProvince" />
+                    <MudAutocomplete Clearable="true" CoerceText="true" CoerceValue="false" Disabled="Disabled" Readonly="Readonly" Required="false" ShrinkLabel="true"
+                                     Class="proui-mudform-input" FullWidth="true" PopoverClass="proui-mudautocomplete-popover" InputClass="proui-mudautocomplete-input" ListClass="proui-mudautocomplete-list" ListItemClass="proui-mudautocomplete-listitem"
+                                     ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                     AdornmentIcon="fa-solid fa-angle-down"
+                                     DebounceInterval="300" ToStringFunc=@(e => e != null ? e.ObjectName.NonNullValue("-") : "")
+                                     Label="District / Sangkat" T="DropDownListItem"
+                                     Value="_selKhDistrict" ValueChanged="OnKhDistrictChanged"
+                                     SearchFunc="SearchKhDistrict" />
+                    <MudAutocomplete Clearable="true" CoerceText="true" CoerceValue="false" Disabled="Disabled" Readonly="Readonly" Required="false" ShrinkLabel="true"
+                                     Class="proui-mudform-input" FullWidth="true" PopoverClass="proui-mudautocomplete-popover" InputClass="proui-mudautocomplete-input" ListClass="proui-mudautocomplete-list" ListItemClass="proui-mudautocomplete-listitem"
+                                     ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                     AdornmentIcon="fa-solid fa-angle-down"
+                                     DebounceInterval="300" ToStringFunc=@(e => e != null ? e.ObjectName.NonNullValue("-") : "")
+                                     Label="Commune / Khum" T="DropDownListItem"
+                                     Value="_selKhCommune" ValueChanged="OnKhCommuneChanged"
+                                     SearchFunc="SearchKhCommune" />
+                    <MudAutocomplete Clearable="true" CoerceText="true" CoerceValue="false" Disabled="Disabled" Readonly="Readonly" Required="false" ShrinkLabel="true"
+                                     Class="proui-mudform-input" FullWidth="true" PopoverClass="proui-mudautocomplete-popover" InputClass="proui-mudautocomplete-input" ListClass="proui-mudautocomplete-list" ListItemClass="proui-mudautocomplete-listitem"
+                                     ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
+                                     AdornmentIcon="fa-solid fa-angle-down"
+                                     DebounceInterval="300" ToStringFunc=@(e => e != null ? e.ObjectName.NonNullValue("-") : "")
+                                     Label="Village" T="DropDownListItem"
+                                     Value="_selKhCommune" ValueChanged="OnKhVillageChanged"
+                                     SearchFunc="SearchKhVillage" />
+                }
+            </MudStack>
+        }
     </MudStack>
 }
 
@@ -110,21 +193,31 @@
     public KhAddress? Value { get; set; }
 
     [Parameter]
-    public int VerticalSpacing { get; set; } = 2;
+    public int VerticalSpacing { get; set; } = 3;
 
     [Parameter]
-    public int ControlSpacing { get; set; } = 2;
+    public int ControlSpacing { get; set; } = 3;
 
     [Parameter]
     public bool Readonly { get; set; } = false;
 
     [Parameter]
+    public bool Disabled { get; set; } = false;
+
+    [Parameter]
     public bool ManualInput { get; set; } = false;
 
+    [Parameter]
+    public string ThemeId { get; set; } = MoogThemes.MoogUI;
+
     List<DropDownListItem> _khProvinceList = [];
+    DropDownListItem? _selKhProvince;
     List<DropDownListItem> _khDistrictList = [];
+    DropDownListItem? _selKhDistrict;
     List<DropDownListItem> _khCommuneList = [];
+    DropDownListItem? _selKhCommune;
     List<DropDownListItem> _khVillageList = [];
+    DropDownListItem? _selKhVillage;
 
     protected override async Task OnInitializedAsync()
     {
@@ -155,6 +248,18 @@
     }
 
     #region UI FUNCTIONS
+    async Task<IEnumerable<DropDownListItem>> SearchKhProvince(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return _khProvinceList;
+        }
+        else
+        {
+            return _khProvinceList.Where(x => !string.IsNullOrEmpty(x.ObjectNameEn) && x.ObjectNameEn.ToLower().Contains(value.ToLower()));
+        }
+    }
+
     async Task OnProvinceChanged(int? provinceId)
     {
         if (provinceId is null)
@@ -187,6 +292,68 @@
         }
     }
 
+    async Task OnKhProvinceChanged(DropDownListItem? khProvince)
+    {
+        if (khProvince != null)
+        {
+            if (_selKhProvince != khProvince)
+            {
+                _selKhProvince = khProvince;
+
+                Value!.KhProvinceId = khProvince.ObjectId;
+                Value!.ProvinceName = khProvince.ObjectNameEn;
+                Value!.ProvinceNameKh = khProvince.ObjectNameKh;
+                Value!.KhDistrictId = null;
+                Value!.DistrictName = null;
+                Value!.DistrictNameKh = null;
+                _selKhDistrict = null;
+                Value!.KhCommuneId = null;
+                Value!.CommuneName = null;
+                Value!.CommuneNameKh = null;
+                _selKhCommune = null;
+                Value!.KhVillageId = null;
+                Value!.VillageName = null;
+                Value!.VillageNameKh = null;
+                _selKhVillage = null;
+
+                _khDistrictList = await Uow.KhDistricts.GetForDropdownSelect1Async(khProvince.ObjectId);
+                _khCommuneList = [];
+                _khVillageList = [];
+            }
+        }
+        else
+        {
+            Value!.KhProvinceId = null;
+            Value!.ProvinceName = null;
+            Value!.ProvinceNameKh = null;
+            Value!.KhDistrictId = null;
+            Value!.DistrictName = null;
+            Value!.DistrictNameKh = null;
+            Value!.KhCommuneId = null;
+            Value!.CommuneName = null;
+            Value!.CommuneNameKh = null;
+            Value!.KhVillageId = null;
+            Value!.VillageName = null;
+            Value!.VillageNameKh = null;
+
+            _khDistrictList = [];
+            _khCommuneList = [];
+            _khVillageList = [];
+        }
+    }
+
+    async Task<IEnumerable<DropDownListItem>> SearchKhDistrict(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return _khDistrictList;
+        }
+        else
+        {
+            return _khDistrictList.Where(x => !string.IsNullOrEmpty(x.ObjectNameEn) && x.ObjectNameEn.ToLower().Contains(value.ToLower()));
+        }
+    }
+
     async Task OnDistrictChanged(int? districtId)
     {
         if (districtId is null)
@@ -216,6 +383,93 @@
         }
     }
 
+    async Task OnKhDistrictChanged(DropDownListItem? khDistrict)
+    {
+        if (khDistrict != null)
+        {
+            if (_selKhDistrict != khDistrict)
+            {
+                _selKhDistrict = khDistrict;
+
+                Value!.KhDistrictId = khDistrict.ObjectId;
+                Value!.DistrictName = khDistrict.ObjectNameEn;
+                Value!.DistrictNameKh = khDistrict.ObjectNameKh;
+
+                Value!.KhCommuneId = null;
+                Value!.CommuneName = null;
+                Value!.CommuneNameKh = null;
+                _selKhCommune = null;
+                Value!.KhVillageId = null;
+                Value!.VillageName = null;
+                Value!.VillageNameKh = null;
+                _selKhVillage = null;
+
+                _khCommuneList = await Uow.KhCommunes.GetForDropdownSelect1Async(khDistrict.ObjectId); ;
+                _khVillageList = [];
+            }
+        }
+        else
+        {
+            Value!.KhDistrictId = null;
+            Value!.DistrictName = null;
+            Value!.DistrictNameKh = null;
+            Value!.KhCommuneId = null;
+            Value!.CommuneName = null;
+            Value!.CommuneNameKh = null;
+            Value!.KhVillageId = null;
+            Value!.VillageName = null;
+            Value!.VillageNameKh = null;
+            _khCommuneList = [];
+            _khVillageList = [];
+        }
+    }
+
+
+    async Task<IEnumerable<DropDownListItem>> SearchKhCommune(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return _khCommuneList;
+        }
+        else
+        {
+            return _khCommuneList.Where(x => !string.IsNullOrEmpty(x.ObjectNameEn) && x.ObjectNameEn.ToLower().Contains(value.ToLower()));
+        }
+    }
+
+    async Task OnKhCommuneChanged(DropDownListItem? khCommune)
+    {
+        if (khCommune != null)
+        {
+            if (_selKhCommune != khCommune)
+            {
+                _selKhCommune = khCommune;
+
+                Value!.KhCommuneId = khCommune.ObjectId;
+                Value!.CommuneName = khCommune.ObjectNameEn;
+                Value!.CommuneNameKh = khCommune.ObjectNameKh;
+                
+                Value!.KhVillageId = null;
+                Value!.VillageName = null;
+                Value!.VillageNameKh = null;
+                _selKhVillage = null;
+
+                _khVillageList = await Uow.KhVillages.GetForDropdownSelect1Async(khCommune.ObjectId); ;
+            }
+        }
+        else
+        {
+            Value!.KhCommuneId = null;
+            Value!.CommuneName = null;
+            Value!.CommuneNameKh = null;
+            Value!.KhVillageId = null;
+            Value!.VillageName = null;
+            Value!.VillageNameKh = null;
+            
+            _khVillageList = [];
+        }
+    }
+
     async Task OnCommuneChanged(int? communeId)
     {
         if (communeId is null)
@@ -239,6 +493,39 @@
             Value!.KhVillageId = null;
 
             _khVillageList = await Uow.KhVillages.GetForDropdownSelect1Async(communeId.Value);
+        }
+    }
+
+    async Task<IEnumerable<DropDownListItem>> SearchKhVillage(string value, CancellationToken token)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return _khVillageList;
+        }
+        else
+        {
+            return _khVillageList.Where(x => !string.IsNullOrEmpty(x.ObjectNameEn) && x.ObjectNameEn.ToLower().Contains(value.ToLower()));
+        }
+    }
+
+    async Task OnKhVillageChanged(DropDownListItem? khVillage)
+    {
+        if (khVillage != null)
+        {
+            if (_selKhVillage != khVillage)
+            {
+                _selKhVillage = khVillage;
+                
+                Value!.KhVillageId = khVillage.ObjectId;
+                Value!.VillageName = khVillage.ObjectNameEn;
+                Value!.VillageNameKh = khVillage.ObjectNameKh;
+            }
+        }
+        else
+        {
+            Value!.KhVillageId = null;
+            Value!.VillageName = null;
+            Value!.VillageNameKh = null;
         }
     }
 

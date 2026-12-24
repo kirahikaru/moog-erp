@@ -94,8 +94,6 @@ public class LocationTypeRepos(IDbContext dbContext) : BaseRepos<LocationType>(d
 			param.Add("@SearchText", searchText, DbType.AnsiString);
 		}
 
-		sbSql.LeftJoin($"{OrgStructType.MsSqlTable} ost ON ost.Id=t.OrgStructTypeId");
-
 		sbSql.OrderBy("t.HierarchyPath");
 		sbSql.OrderBy("t.ObjectName");
 

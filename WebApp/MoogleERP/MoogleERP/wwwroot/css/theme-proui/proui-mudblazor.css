@@ -159,6 +159,8 @@
 
 /*#endregion Standard Header Banner Card UI Style */
 
+/*
+
 /*#region Mad Nav Menu */
 .proui-nav-mudbadge {
     width: 93%;
@@ -352,18 +354,19 @@
 }
 
 .proui-mudnavlink-l1-active {
-    background-color: var(--pru-red-tw-50);
+    background-color: var(--ssv-pharma-blue-50);
 
     &:hover {
-        background-color: var(--pru-red-tw-50) !important;
+        background-color: var(--ssv-pharma-blue-100) !important;
     }
 
     >.mud-primary-text {
-        color: var(--pru-color-red) !important;
+        color: var(--ssv-pharma-blue) !important;
     }
 
     >.mud-nav-link-text {
-        color: var(--pru-color-red) !important;
+        color: var(--ssv-pharma-blue) !important;
+        font-weight: 500 !important;
     }
 }
 
@@ -667,6 +670,72 @@
 
 /*#endregion MudNavMenu */
 
+/*#region MudDiaglog ============================================================================= */
+.proui-muddialog {
+    background-color: var(--tw-gray-50);
+    height: 88vh;
+    > .mud-dialog-title {
+        background-color: var(--ssv-pharma-blue);
+        padding-top: 10px;
+        padding-bottom: 10px;
+        padding-left: 20px;
+
+        > .mud-button-close {
+            color: white;
+            padding: 4px;
+            top: 12px !important;
+            right: 16px !important;
+            border: 1px solid var(--ssv-pharma-blue-500);
+
+            &:hover {
+                background-color: var(--ssv-pharma-blue-500);
+                color: var(--ssv-pharma-blue-200);
+            }
+        }
+    }
+
+    > .mud-focus-trap {
+        > .mud-focus-trap-child-container {
+            > .mud-dialog-content {
+                padding: 18px 24px 18px 24px;
+
+                > .mud-card-actions-padding {
+                    padding: 24px 16px 8px 16px;
+                }
+            }
+        }
+    }
+
+    & .mud-dialog-title .mud-typography-h6 {
+        color: white;
+        font-weight: 800;
+        font-size: x-large;
+        font-family: 'Inter', sans-serif;
+    }
+
+    & .outline-none {
+        background-color: var(--pru-light-grey);
+    }
+}
+
+.proui-muddialog-action {
+    background-color: transparent;
+
+}
+
+.proui-muddialog-content {
+    background-color: transparent;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.proui-muddialog-title {
+    background-color: transparent;
+    
+}
+/*#endregion MudDiaglog ========================================================================== */
+
 /*#region MudTab ================================================================================= */
 .proui-mudtab {
     background-color: transparent;
@@ -893,9 +962,7 @@
     }
 }
 
-/*#region Mud Input Form base style that apply as base to the following mud controls
-    MudTextField, MudSelect, MudAutoComplete
-*/
+/*#region Mud Input Form base style that apply as base to the following mud controls udTextField, MudSelect, MudAutoComplete */
 .proui-mudform-input {
 
     /* For MudDatePicker is slightly different from  */
@@ -1204,7 +1271,6 @@
         margin-right: 4px;
     }
 }
-
 /*#endregion MudForm */
 
 /*#region MudDatePicker */
@@ -1850,7 +1916,7 @@
 
 /*#endregion MudDateRangePicker */
 
-/*#region MudCombobox */
+/*#region MudCombobox ======================================================================== */
 .proui-mudcombobox {
     >.mud-input-control-input-container {
         >div.mud-input {
@@ -2035,7 +2101,7 @@
     opacity: 1;
 }
 
-/*#endregion */
+/*#endregion MudCombobox ===================================================================== */
 
 /*#region MudIconButton ====================================================================== */
 

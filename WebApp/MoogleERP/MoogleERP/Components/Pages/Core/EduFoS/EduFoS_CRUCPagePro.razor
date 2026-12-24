@@ -8,8 +8,8 @@
     <MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
         <MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
             <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
-                    <MudIcon Icon="fa-duotone fa-graduation-cap" Color="Color.Primary" Size="Size.Large"></MudIcon>
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="2">
+                    <MudIcon Icon="fa-duotone fa-book-reader" Color="Color.Primary" Size="Size.Large"></MudIcon>
                     <MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
                     @if (CRUCMode == CRUDCModes.READ)
                     {
@@ -68,7 +68,7 @@
             <MudTabs Class="proui-mudtab mt-4" ActiveTabClass="proui-mudtab-active" TabButtonsClass="proui-mudtab-btn" TabHeaderClass="proui-mudtab-hdr" TabPanelsClass="proui-mudtab-tabpanel" Ripple="false">
                 <MudTabPanel Text="Main" Class="proui-mudtabpanel" PanelClass="proui-mudtabpanel-panel" Icon="fa-duotone fa-circle-house" IconColor="Color.Primary">
                     <MudPaper Class="proui-mudpaper proui-paper-bordered mt-5 py-6 pl-8" Elevation="0" Height="100%" Style="display:flex; flex-direction:column; position:relative; height:100%; flex:1; min-height: 0; overflow:auto">
-                        <MudGrid Spacing="5" Class="pr-8" Style="max-height:100%; min-height:0; overflow-y:auto; scrollbar-color: var(--tw-gray-300) var(--tw-gray-50); scrollbar-width: auto;">
+                        <MudGrid Spacing="5" Class="pr-8" Style="max-height:100%; min-height:0; overflow-y:auto; padding-bottom:2px">
                             <MudItem xs="5">
                                 <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
                                               Class="proui-mudform-input"
@@ -77,7 +77,7 @@
                                               @bind-Value="CurrentObject!.ObjectName" For="@(() => CurrentObject!.ObjectName)" />
                             </MudItem>
                             <MudItem xs="4">
-                                <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
+                                <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
                                               Class="proui-mudform-input proui-mudform-lang-kh"
                                               ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
                                               Label="Name (kh)" Placeholder="ឈ្មោះខ្មែរ"
@@ -87,7 +87,7 @@
                                 <MudTextField Clearable="true" FullWidth="true" Immediate="false" ReadOnly=@IsViewMode Required="true" ShrinkLabel="true" Variant="Variant.Text"
                                               Class="proui-mudform-input proui-mudform-mono"
                                               ClearIcon="fa-solid fa-xmark" IconSize="Size.Small"
-                                              Label="ID" Placeholder="A-Z, 0-9, -_" Mask="objIdMask"
+                                              Label="ID" Placeholder="A-Z, 0-9, -_" 
                                               @bind-Value="CurrentObject!.ObjectCode" For="@(() => CurrentObject!.ObjectCode)" />
                             </MudItem>
                         </MudGrid>

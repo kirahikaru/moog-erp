@@ -5,11 +5,11 @@
 
 <PageTitle>@HeaderTitle</PageTitle>
 <MudPaper Class="py-6" Elevation="0" Height="100%" Width="90%" Square="true" Style="background-color:transparent; min-height:0; display:flex; flex-direction:column">
-        <MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
-            <MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
-                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
-                    <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
-                        <MudIcon Icon="fa-duotone fa-list-tree" Color="Color.Primary" Size="Size.Large"></MudIcon>
+    <MudPaper Class="proui-mudpaper-hdr-banner" Width="100%" Elevation="0" Outlined="false">
+        <MudStack Row="false" AlignItems="AlignItems.Start" Spacing="1" Style="width:100%">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Spacing="1" Style="width:100%">
+                <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="1">
+                    <MudIcon Icon="fa-duotone fa-list-tree" Color="Color.Primary" Size="Size.Large"></MudIcon>
                     <MudText Typo="Typo.h3" Color="Color.Primary">@HeaderTitle</MudText>
                     @if (CRUCMode == CRUDCModes.READ)
                     {
@@ -67,7 +67,7 @@
             <DataAnnotationsValidator />
             <MudTabs Class="proui-mudtab mt-4" ActiveTabClass="proui-mudtab-active" TabButtonsClass="proui-mudtab-btn" TabHeaderClass="proui-mudtab-hdr" TabPanelsClass="proui-mudtab-tabpanel" Ripple="false">
                 <MudTabPanel Text="Main" Class="proui-mudtabpanel" PanelClass="proui-mudtabpanel-panel" Icon="fa-duotone fa-circle-house" >
-                    <MudGrid Class="pt-4" Spacing="0" Style="max-height:100%">
+                    <MudGrid Class="pt-4" Spacing="0" Style="height:100%">
                         <MudItem xs="9" Style="display: flex; flex-direction: column; height: 100%">
                             <MudPaper Class="proui-mudpaper proui-paper-bordered py-6 pl-8" Elevation="0" Height="100%" Style="display:flex; flex-direction:column; position:relative; height:100%; flex:1; min-height: 0; overflow:auto">
                                 <MudGrid Spacing="5" Class="pr-8" Style="max-height:100%; min-height:0; overflow-y:auto; scrollbar-color: var(--tw-gray-300) var(--tw-gray-50); scrollbar-width: auto;">
@@ -409,7 +409,7 @@
                                                          ReadOnly=@(IsViewMode || !_canEditSpecs) EditTrigger="DataGridEditTrigger.OnRowClick" EditMode="DataGridEditMode.Cell"
                                                          StartedEditingItem="@StartedEditingItemSpec" CanceledEditingItem="@CanceledEditingItemSpec" CommittedItemChanges="@CommittedItemSpecChanges"
                                                          NoRecordsContent="_gridNoRecord"
-                                                         Items="@CurrentObject!.Specs" @ref="_itemSpecsGrid" T="ItemSpec" QuickFilter="_quickItemSpecFilter">
+                                                         Items="@CurrentObject!.Specs" @ref="_itemSpecsGrid" T="ItemSpec" QuickFilter="GridQuickFilterItemSpec">
                                                 <Columns>
                                                     <PropertyColumn Title="No." Property="x => x.OrderNo" Editable="false" Filterable="false" Resizable="true" Sortable="false"
                                                                     CellClass=@("proui-muddatagrid-cell proui-muddatagrid-cell-spacious")
@@ -827,18 +827,19 @@
                                             </ChildContent>
                                         </MudCarousel>
                                     </MudItem>
-                                    <MudItem Class="pt-4" xs="12">
-                                        <MudTooltip Text="Update Images" Arrow="true" Color="Color.Default">
-                                            <MudFab StartIcon="fas fa-images" Size="Size.Small" Color="Color.Primary" DropShadow="false" OnClick="OnUpdateImageClicked" />
-                                        </MudTooltip>
-                                    </MudItem>
                                     <MudItem xs="12" Class="mt-2">
-                                        <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
-                                                      Class="proui-mudform-input"
-                                                      AdornmentIcon="fa-light fa-picture-in-picture" Adornment="Adornment.Start"
-                                                      ClearIcon="fa-regular fa-xmark" IconSize="Size.Small"
-                                                      Placeholder="Thumbnail File Path"
-                                                      @bind-Value="CurrentObject!.ThumbImgPath" For="@(() => CurrentObject!.ThumbImgPath)" />
+                                        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.FlexStart" Spacing="2">
+                                            <MudTextField Clearable="true" Immediate="false" ReadOnly=@IsViewMode Required="false" ShrinkLabel="true" Variant="Variant.Text"
+                                                          Class="proui-mudform-input"
+                                                          AdornmentIcon="fa-light fa-picture-in-picture" Adornment="Adornment.Start"
+                                                          ClearIcon="fa-regular fa-xmark" IconSize="Size.Small"
+                                                          Placeholder="Thumbnail File Path"
+                                                          @bind-Value="CurrentObject!.ThumbImgPath" For="@(() => CurrentObject!.ThumbImgPath)" />
+                                            <MudTooltip Text="Update Images" Arrow="true" Color="Color.Default">
+                                                <MudIconButton Class="proui-mduiconbutton" Icon="fa-duotone fa-light fa-image-circle-plus" Color="Color.Primary" Size="Size.Small" Variant="Variant.Outlined"
+                                                               OnClick="OnUpdateImageClicked" />
+                                            </MudTooltip>
+                                        </MudStack>
                                     </MudItem>
                                     <MudItem xs="12" Class="mt-2">
                                         <MudStack Row=true Spacing="1" Justify="Justify.FlexStart" AlignItems="AlignItems.Center" StretchItems="StretchItems.None">
@@ -1381,7 +1382,7 @@
 
     #region Item Specification
     // quick filter - filter globally across multiple columns with the same input
-    private Func<ItemSpec, bool> _quickItemSpecFilter => x =>
+    private Func<ItemSpec, bool> GridQuickFilterItemSpec => x =>
     {
         return !x.IsDeleted;
     };

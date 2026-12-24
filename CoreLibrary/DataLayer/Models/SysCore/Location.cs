@@ -39,7 +39,7 @@ public class Location : AuditObject, IParentChildHierarchyObject
     public int? LocationTypeId { get; set; }
 	public string? LocationTypeCode { get; set; }
 	//public string? LocationTypeCode { get; set; }
-	public string? ReferenceNumber { get; set; }
+	public string? RefNo { get; set; }
     public int? ParentId { get; set; }
 	public string? ParentCode { get; set; }
 	public string? HierarchyPath { get; set; }

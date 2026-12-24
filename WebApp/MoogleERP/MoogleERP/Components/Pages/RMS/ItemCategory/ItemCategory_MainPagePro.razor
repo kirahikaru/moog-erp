@@ -1,4 +1,4 @@
-@page "/pro/rms/item-category"
+@page "/pro/rms/item-ctg"
 @using DataLayer.AuxComponents.Extensions
 
 @inherits MainPageBase<ItemCategory>
@@ -106,8 +106,8 @@
 	#region PAGE LIFECYCLE FUNCTIONS
 	public override Task SetParametersAsync(ParameterView parameters)
 	{
-		UrlPrefix = "/pro/rms/item-category";
-		SearchParamName = "itemCategorySearchParam";
+		UrlPrefix = "/pro/rms/item-ctg";
+		SearchParamName = "itemCtgSearchParam";
 		return base.SetParametersAsync(parameters);
 	}
 
